@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: io.github.alainm23.planify\n"
 "Report-Msgid-Bugs-To: alainmh23@gmail.com\n"
 "POT-Creation-Date: 2026-07-16 18:38-0500\n"
-"PO-Revision-Date: 2026-11-20 16:22+0000\n"
+"PO-Revision-Date: 2026-11-30 17:01+0000\n"
 "Last-Translator: Filip <316filip@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/planner/io-github-"
 "alainm23-planify/cs/>\n"
@@ -450,7 +450,7 @@ msgstr "Todoist"
 #: src/Dialogs/Preferences/Pages/Accounts/GoogleTasksSetup.vala:31
 #: src/Dialogs/Preferences/Pages/Accounts/GoogleTasksSetup.vala:127
 msgid "Google Tasks"
-msgstr ""
+msgstr "Úkoly Google"
 
 #: core/QuickAddCore.vala:154
 msgid "Task added successfully!"
@@ -637,6 +637,13 @@ msgstr ""
 "Úkol byl upraven na jiném zařízení. Prosím, proveďte synchronizaci pro "
 "získání aktuální verze."
 
+#: core/Services/CalDAV/CalDAVClient.vala:1425
+msgid ""
+"The server did not accept moving the task to another list. If you connect "
+"through a reverse proxy, check that it passes on the Host and X-Forwarded-* "
+"headers and allows MOVE."
+msgstr ""
+
 #: core/Services/CalDAV/Core.vala:191
 msgid "Source already exists"
 msgstr "Zdroj už existuje"
@@ -693,37 +700,40 @@ msgstr "Na tomto počítači"
 
 #: core/Services/GoogleTasks/GoogleTasks.vala:77
 msgid "This Google account is already added"
-msgstr ""
+msgstr "Tento účet Google již je přidán"
 
 #: core/Services/GoogleTasks/GoogleTasks.vala:419
 msgid ""
 "Your Google session has expired. Please remove and re-add your account in "
 "Preferences."
 msgstr ""
+"Vaše relace Google vypršela. Prosím, odeberte a znovu přidejte svůj účet v "
+"Nastavení."
 
 #: core/Services/GoogleTasks/GoogleTasksAuth.vala:91
 msgid "This sign-in link isn't valid anymore. Please try again from Planify."
 msgstr ""
+"Tento přihlašovací odkaz již není platný. Prosím, zkuste to znovu z Planify."
 
 #: core/Services/GoogleTasks/GoogleTasksAuth.vala:97
 msgid "Access was denied"
-msgstr ""
+msgstr "Přístup byl odepřen"
 
 #: core/Services/GoogleTasks/GoogleTasksAuth.vala:99
 msgid "Sign-in was cancelled. You can close this tab."
-msgstr ""
+msgstr "Přihlášení bylo zrušeno. Tuto kartu můžete zavřít."
 
 #: core/Services/GoogleTasks/GoogleTasksAuth.vala:102
 msgid "Something went wrong. Please try again from Planify."
-msgstr ""
+msgstr "Něco se nepovedlo. Prosím, zkuste to znovu z Planify."
 
 #: core/Services/GoogleTasks/GoogleTasksAuth.vala:105
 msgid "You're signed in. You can close this tab and go back to Planify."
-msgstr ""
+msgstr "Jste přihlášeni. Můžete tuto kartu zavřít a vrátit se do Planify."
 
 #: core/Services/GoogleTasks/GoogleTasksAuth.vala:114
 msgid "Sign-in took too long"
-msgstr ""
+msgstr "Přihlášení trvalo příliš dlouho"
 
 #: core/Services/Todoist/Todoist.vala:159
 #, c-format
@@ -1333,7 +1343,7 @@ msgstr ""
 #: core/Widgets/DateTimePicker/DateTimePicker.vala:83
 #: core/Widgets/DateTimePicker/DateTimePicker.vala:199
 #: core/Widgets/DateTimePicker/DateTimePicker.vala:529
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:131
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:132
 msgid "Time"
 msgstr "Čas"
 
@@ -1480,7 +1490,7 @@ msgid "After"
 msgstr "Po"
 
 #: core/Widgets/DateTimePicker/RepeatConfig.vala:386
-#: core/Widgets/MarkdownEditor.vala:1422 src/Layouts/ItemBoard.vala:907
+#: core/Widgets/MarkdownEditor.vala:1442 src/Layouts/ItemBoard.vala:907
 #: src/Layouts/ItemRow.vala:1352
 msgid "Apply"
 msgstr "Použít"
@@ -1608,50 +1618,50 @@ msgstr ""
 msgid "Create '%s'"
 msgstr "Vytvořit '%s'"
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:104
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:106
 msgid "Your list of filters will show up here."
 msgstr ""
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:108
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:110
 #: core/Widgets/SectionPicker/SectionPicker.vala:39
 #: src/Dialogs/CompletedTasks.vala:63
 msgid "Search"
 msgstr "Vyhledat"
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:108
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:110
 msgid "Search or Create"
 msgstr "Vyhledat nebo Vytvořit"
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:119
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:121
 msgid "Hide unused labels"
 msgstr "Skrýt nepoužité štítky"
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:338
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:609
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:355
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:626
 msgid "No Labels"
 msgstr "Žádné štítky"
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:477
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:494
 msgid "Label color"
 msgstr "Barva štítku"
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:599
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:616
 msgid "All Hidden"
 msgstr "Vše skryto"
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:600
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:617
 msgid "All labels are hidden by the filter. Disable the filter to see them."
 msgstr "Všechny štítky jsou skryty filtrem. Zakažte filtr, aby se zobrazily."
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:607
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:624
 msgid "Press Enter to create and assign it"
 msgstr "Klávesou Enter štítek vytvoříte a přiřadíte"
 
-#: core/Widgets/MarkdownEditor.vala:99 src/Layouts/ItemRow.vala:2130
+#: core/Widgets/MarkdownEditor.vala:104 src/Layouts/ItemRow.vala:2130
 msgid "Task description"
 msgstr "Popis úkolu"
 
-#: core/Widgets/MarkdownEditor.vala:1427
+#: core/Widgets/MarkdownEditor.vala:1447
 msgid "Remove link"
 msgstr "Odstranit odkaz"
 
@@ -1698,56 +1708,56 @@ msgid "Type a search"
 msgstr "Zadejte vyhledávání"
 
 #: core/Widgets/ReminderPicker/ReminderButton.vala:62
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:97
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:125
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:98
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:126
 #: src/Dialogs/Preferences/Pages/TaskSetting.vala:146
 msgid "Reminders"
 msgstr "Připomenutí"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:99
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:100
 msgid ""
 "Your list of reminders will show up here. Add one by clicking the '+' button."
 msgstr ""
 "Váš seznam připomenutí se zobrazí zde. Připomenutí přidáte tlačítkem '+'."
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:145
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:191
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:146
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:192
 msgid "Add Reminder"
 msgstr "Přidat Připomenutí"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:195
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:196
 msgid "In 5 minutes"
 msgstr "V 5 minutách"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:196
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:197
 msgid "In 15 minutes"
 msgstr "V 15 minutách"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:197
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:198
 msgid "In 30 minutes"
 msgstr "V 30 minutách"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:198
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:199
 msgid "In 1 hour"
 msgstr "V 1 hodině"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:199
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:200
 msgid "In 3 hours"
 msgstr "V 3 hodinách"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:200
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:201
 msgid "In 6 hours"
 msgstr "V 6 hodinách"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:241
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:242
 msgid "Suggestions"
 msgstr "Návrhy"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:257
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:258
 msgid "Choose a time in the future"
 msgstr "Zvolte čas v budoucnosti"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:268
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:269
 msgid "You already have a reminder at that time"
 msgstr "V tuto dobu již máte připomenutí"
 
@@ -2115,16 +2125,17 @@ msgstr ""
 
 #: src/Dialogs/Preferences/Pages/Accounts/GoogleTasksSetup.vala:45
 msgid "Connect to Google Tasks"
-msgstr ""
+msgstr "Propojit s Úkoly Google"
 
 #: src/Dialogs/Preferences/Pages/Accounts/GoogleTasksSetup.vala:50
 msgid "Sign in with your Google account in the browser to sync your tasks"
 msgstr ""
+"Přihlaste se v prohlížeči pomocí svého účtu Google a synchronizujte své úkoly"
 
 #: src/Dialogs/Preferences/Pages/Accounts/GoogleTasksSetup.vala:57
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:101
 msgid "Sign in with Browser"
-msgstr ""
+msgstr "Přihlásit se v prohlížeči"
 
 #: src/Dialogs/Preferences/Pages/Accounts/GoogleTasksSetup.vala:113
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:255
@@ -2198,32 +2209,34 @@ msgid ""
 "Activate this setting so that Planify automatically synchronizes with your "
 "account every 15 minutes"
 msgstr ""
+"Zapněte toto nastavení a Planify se bude automaticky synchronizovat s vaším "
+"účtem každých 15 minut"
 
 #: src/Dialogs/Preferences/Pages/Accounts/SourceView.vala:104
 msgid "Last Sync"
-msgstr ""
+msgstr "Poslední synchronizace"
 
 #: src/Dialogs/Preferences/Pages/Accounts/SourceView.vala:129
 msgid "Nextcloud Deck"
-msgstr ""
+msgstr "Nextcloud Deck"
 
 #: src/Dialogs/Preferences/Pages/Accounts/SourceView.vala:130
 msgid "Sync boards and cards from Nextcloud Deck"
-msgstr ""
+msgstr "Synchronizujte tabule a karty z Nextcloud Decku"
 
 #: src/Dialogs/Preferences/Pages/Accounts/SourceView.vala:170
 msgid "Nextcloud Deck is not available on this server"
-msgstr ""
+msgstr "Nextcloud Deck není na tomto serveru dostupný"
 
 #: src/Dialogs/Preferences/Pages/Accounts/SourceView.vala:185
 #: src/Dialogs/Preferences/Pages/Accounts/SourceView.vala:250
 msgid "Delete Source"
-msgstr ""
+msgstr "Odstranit zdroj"
 
 #: src/Dialogs/Preferences/Pages/Accounts/SourceView.vala:233
 #: src/Dialogs/Preferences/Pages/Accounts/SourceView.vala:310
 msgid "Delete Source?"
-msgstr ""
+msgstr "Odstranit zdroj?"
 
 #: src/Dialogs/Preferences/Pages/Accounts/SourceView.vala:364
 msgid "Apply Certificate"
@@ -2244,41 +2257,43 @@ msgstr "Certifikát klienta byl odebrán"
 
 #: src/Dialogs/Preferences/Pages/Accounts/SourceView.vala:417
 msgid "Cannot Delete This Source"
-msgstr ""
+msgstr "Tento zdroj nelze odstranit"
 
 #: src/Dialogs/Preferences/Pages/Accounts/SourceView.vala:418
 msgid ""
 "This source contains your current Inbox project. Please change your Inbox "
 "project first."
 msgstr ""
+"Tento zdroj obsahuje váš aktuální projekt Schránka. Nejprve prosím změňte "
+"svůj projekt Schránka."
 
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:89
 msgid "Connect to Todoist"
-msgstr ""
+msgstr "Připojit k Todoist"
 
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:94
 msgid "Sign in with your Todoist account to sync your tasks"
-msgstr ""
+msgstr "Přihlaste se svým účtem Todoist a synchronizujte své úkoly"
 
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:113
 msgid "Use API Token instead"
-msgstr ""
+msgstr "Raději použít API token"
 
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:155
 msgid "API Token"
-msgstr ""
+msgstr "API token"
 
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:160
 msgid "Connect using your personal Todoist API token"
-msgstr ""
+msgstr "Připojte se pomocí svého osobního tokenu Todoist API"
 
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:176
 msgid "Paste your API token"
-msgstr ""
+msgstr "Vložte svůj API token"
 
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:181
 msgid "Connect"
-msgstr ""
+msgstr "Připojit"
 
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:188
 msgid "1. Go to Todoist → Settings → Integrations → Developer"
@@ -2853,7 +2868,7 @@ msgstr ""
 
 #: src/Dialogs/Preferences/PreferencesWindow.vala:40 src/MainWindow.vala:791
 msgid "Preferences"
-msgstr ""
+msgstr "Nastavení"
 
 #: src/Dialogs/Preferences/PreferencesWindow.vala:50
 msgid "Sync your favorite to-do providers"
@@ -4221,7 +4236,7 @@ msgstr ""
 #: data/resources/ui/shortcuts.ui:68
 msgctxt "shortcut window"
 msgid "Open Preferences"
-msgstr ""
+msgstr "Otevřít Nastavení"
 
 #: data/resources/ui/shortcuts.ui:75
 msgctxt "shortcut window"

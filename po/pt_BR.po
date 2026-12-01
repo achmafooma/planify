@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: io.github.alainm23.planify\n"
 "Report-Msgid-Bugs-To: alainmh23@gmail.com\n"
 "POT-Creation-Date: 2026-07-16 18:38-0500\n"
-"PO-Revision-Date: 2026-11-26 18:46+0000\n"
+"PO-Revision-Date: 2026-11-30 17:01+0000\n"
 "Last-Translator: Sabrina Ferreira <81946935+sabrina-"
 "fs@users.noreply.github.com>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
@@ -639,6 +639,13 @@ msgstr ""
 "A tarefa foi modificada em outro dispositivo. Por favor sincronize para ver "
 "a versão mais recente."
 
+#: core/Services/CalDAV/CalDAVClient.vala:1425
+msgid ""
+"The server did not accept moving the task to another list. If you connect "
+"through a reverse proxy, check that it passes on the Host and X-Forwarded-* "
+"headers and allows MOVE."
+msgstr ""
+
 #: core/Services/CalDAV/Core.vala:191
 msgid "Source already exists"
 msgstr "O arquivo de origem já existe"
@@ -778,7 +785,7 @@ msgstr "Erro desconhecido"
 
 #: core/Services/Todoist/TodoistAuth.vala:96
 msgid "Invalid API token"
-msgstr "API Token invalida"
+msgstr "Token de API inválido"
 
 #: core/Services/Todoist/TodoistItems.vala:26
 #: core/Services/Todoist/TodoistProjects.vala:26
@@ -1092,7 +1099,7 @@ msgstr ""
 
 #: core/Utils/Util.vala:671
 msgid "You’re done!"
-msgstr "Você Terminou!"
+msgstr "Você terminou!"
 
 #: core/Utils/Util.vala:672
 msgid ""
@@ -1157,14 +1164,14 @@ msgstr ""
 
 #: core/Utils/Util.vala:725
 msgid "Add labels to your tasks!"
-msgstr "Adicione etiqueta(s) às suas tarefas!"
+msgstr "Adicione rótulos(s) às suas tarefas!"
 
 #: core/Utils/Util.vala:726
 msgid ""
 "Labels help you organize and categorize your tasks. To add a label, click "
 "the label button at the bottom."
 msgstr ""
-"Os Rótulos permitem que você melhore seu fluxo de trabalho no Planify. Para "
+"Os rótulos permitem que você melhore seu fluxo de trabalho no Planify. Para "
 "adicionar um rótulo, clique no botão \"rótulo\" na parte inferior."
 
 #: core/Utils/Util.vala:732
@@ -1209,7 +1216,7 @@ msgstr ""
 
 #: core/Utils/Util.vala:971
 msgid "Task duplicated"
-msgstr "Duplicar"
+msgstr "Tarefa duplicada"
 
 #: core/Utils/Util.vala:1007
 msgid "Section duplicated"
@@ -1370,9 +1377,9 @@ msgstr "Sábado"
 #: core/Widgets/DateTimePicker/DateTimePicker.vala:83
 #: core/Widgets/DateTimePicker/DateTimePicker.vala:199
 #: core/Widgets/DateTimePicker/DateTimePicker.vala:529
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:131
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:132
 msgid "Time"
-msgstr "Tempo"
+msgstr "Hora"
 
 #: core/Widgets/DateTimePicker/DateTimePicker.vala:94
 #: core/Widgets/DateTimePicker/DateTimePicker.vala:867
@@ -1388,7 +1395,7 @@ msgstr "até"
 #: core/Widgets/DateTimePicker/ScheduleButton.vala:253
 #: src/Layouts/ItemBoard.vala:752 src/Layouts/ItemRow.vala:1199
 msgid "for"
-msgstr "para"
+msgstr "por"
 
 #: core/Widgets/DateTimePicker/DateTimePicker.vala:97
 #: core/Widgets/DateTimePicker/DateTimePicker.vala:870
@@ -1404,7 +1411,7 @@ msgstr "vezes"
 #: core/Widgets/DateTimePicker/ScheduleButton.vala:253
 #: src/Layouts/ItemBoard.vala:752 src/Layouts/ItemRow.vala:1199
 msgid "time"
-msgstr "tempo"
+msgstr "vez"
 
 #: core/Widgets/DateTimePicker/DateTimePicker.vala:109
 #: core/Widgets/DateTimePicker/DateTimePicker.vala:201
@@ -1519,7 +1526,7 @@ msgid "After"
 msgstr "Depois"
 
 #: core/Widgets/DateTimePicker/RepeatConfig.vala:386
-#: core/Widgets/MarkdownEditor.vala:1422 src/Layouts/ItemBoard.vala:907
+#: core/Widgets/MarkdownEditor.vala:1442 src/Layouts/ItemBoard.vala:907
 #: src/Layouts/ItemRow.vala:1352
 msgid "Apply"
 msgstr "Aplicar"
@@ -1591,7 +1598,7 @@ msgstr "Remover data"
 #: core/Widgets/DateTimePicker/ScheduleButton.vala:171
 #: core/Widgets/DateTimePicker/ScheduleButton.vala:209
 msgid "When do you plan to work on this?"
-msgstr "Quando você planeja trabalhar nisso?"
+msgstr "Quando você pretende trabalhar nisto?"
 
 #: core/Widgets/DeadlineButton.vala:54 core/Widgets/DeadlineButton.vala:141
 msgid "Set Deadline"
@@ -1622,7 +1629,7 @@ msgstr "Em um mês"
 #: core/Widgets/LabelPicker/LabelButton.vala:81
 #: core/Widgets/LabelPicker/LabelButton.vala:135
 msgid "Select Labels"
-msgstr "Deletar Rótulo"
+msgstr "Selecionar Rótulos"
 
 #: core/Widgets/LabelPicker/LabelQuickPicker.vala:191
 #, c-format
@@ -1644,52 +1651,52 @@ msgstr ""
 msgid "Create '%s'"
 msgstr "Criar '%s'"
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:104
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:106
 msgid "Your list of filters will show up here."
 msgstr "Sua lista de filtros aparecerá aqui."
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:108
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:110
 #: core/Widgets/SectionPicker/SectionPicker.vala:39
 #: src/Dialogs/CompletedTasks.vala:63
 msgid "Search"
 msgstr "Pesquisar"
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:108
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:110
 msgid "Search or Create"
 msgstr "Procure ou Crie"
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:119
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:121
 msgid "Hide unused labels"
 msgstr "Esconder rótulos não utilizados"
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:338
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:609
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:355
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:626
 msgid "No Labels"
 msgstr "Sem rótulos"
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:477
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:494
 msgid "Label color"
 msgstr "Cor do rótulo"
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:599
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:616
 msgid "All Hidden"
 msgstr "Todas as ocultas"
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:600
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:617
 msgid "All labels are hidden by the filter. Disable the filter to see them."
 msgstr ""
 "Todos os rótulos estão ocultos pelo filtro. Desabilite a filtragem para vê-"
 "los de novo."
 
-#: core/Widgets/LabelPicker/LabelsPickerCore.vala:607
+#: core/Widgets/LabelPicker/LabelsPickerCore.vala:624
 msgid "Press Enter to create and assign it"
 msgstr "Aperte Enter para criar e atribuir"
 
-#: core/Widgets/MarkdownEditor.vala:99 src/Layouts/ItemRow.vala:2130
+#: core/Widgets/MarkdownEditor.vala:104 src/Layouts/ItemRow.vala:2130
 msgid "Task description"
 msgstr "Descrição da tarefa"
 
-#: core/Widgets/MarkdownEditor.vala:1427
+#: core/Widgets/MarkdownEditor.vala:1447
 msgid "Remove link"
 msgstr "Remover link"
 
@@ -1736,59 +1743,59 @@ msgid "Type a search"
 msgstr "Digite uma busca"
 
 #: core/Widgets/ReminderPicker/ReminderButton.vala:62
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:97
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:125
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:98
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:126
 #: src/Dialogs/Preferences/Pages/TaskSetting.vala:146
 msgid "Reminders"
 msgstr "Lembretes"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:99
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:100
 msgid ""
 "Your list of reminders will show up here. Add one by clicking the '+' button."
 msgstr ""
 "Sua lista de lembretes aparecerá aqui. Adicione um clicando no botão '+'."
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:145
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:191
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:146
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:192
 msgid "Add Reminder"
 msgstr "Adicionar Lembrete"
 
 # # c-format
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:195
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:196
 msgid "In 5 minutes"
 msgstr "Em 5 minutos"
 
 # # c-format
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:196
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:197
 msgid "In 15 minutes"
 msgstr "Em 15 minutos"
 
 # # c-format
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:197
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:198
 msgid "In 30 minutes"
 msgstr "Em 30 minutos"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:198
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:199
 msgid "In 1 hour"
 msgstr "Em 1 hora"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:199
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:200
 msgid "In 3 hours"
 msgstr "Em 3 horas"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:200
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:201
 msgid "In 6 hours"
 msgstr "Em 6 horas"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:241
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:242
 msgid "Suggestions"
 msgstr "Sugestões"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:257
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:258
 msgid "Choose a time in the future"
 msgstr "Escolha um momento no futuro"
 
-#: core/Widgets/ReminderPicker/ReminderPicker.vala:268
+#: core/Widgets/ReminderPicker/ReminderPicker.vala:269
 msgid "You already have a reminder at that time"
 msgstr "Você já tem um lembrete para esse horário"
 
@@ -1802,7 +1809,7 @@ msgstr "Nova Seção"
 
 #: core/Widgets/SectionPicker/SectionButton.vala:40
 msgid "Select Section"
-msgstr "Deletar Seção"
+msgstr "Selecionar Seção"
 
 #: core/Widgets/StatusButton.vala:32
 msgid "Set The Status"
@@ -1842,23 +1849,24 @@ msgid ""
 "Turn your tasks into calendar events automatically. Any task with a date "
 "will appear in your calendar, making it easier to plan your day."
 msgstr ""
-"Transforme automaticamente suas tarefas em eventos na agenda. Toda tarefa "
-"com data aparecerá na sua agenda, facilitando o planejamento do seu dia."
+"Transforme automaticamente suas tarefas em eventos na agenda. Todas as "
+"tarefas com data aparecerão na sua agenda, facilitando o planejamento do seu "
+"dia."
 
 #: src/Dialogs/CalendarSync.vala:53
 msgid ""
 "Requirement: You need a calendar account configured in GNOME Calendar "
 "(Google, Nextcloud, etc.)"
 msgstr ""
-"Requisito: é necessária uma conta de agenda configurada no \"GNOME "
-"Calendar\" (Google, Nextcloud, etc.)"
+"Requisito: é necessário configurar uma conta no GNOME Calendar (Google, "
+"Nextcloud etc.)"
 
 #: src/Dialogs/CalendarSync.vala:62
 msgid ""
 "Get mobile notifications for your tasks through Google Calendar, Outlook, or "
 "any calendar app"
 msgstr ""
-"Receba notificações das suas tarefas no celular pelo Google Calendar, "
+"Receba no celular notificações sobre suas tarefas pelo Google Calendar, "
 "Outlook ou qualquer aplicativo de agenda"
 
 #: src/Dialogs/CalendarSync.vala:63
@@ -1894,8 +1902,8 @@ msgid ""
 "Your tasks are currently synced with your calendar. Any task with a date "
 "automatically appears as a calendar event."
 msgstr ""
-"Suas tarefas estão sincronizadas com a agenda. Qualquer tarefa com uma data "
-"agora aparecerá como um evento na agenda."
+"Suas tarefas estão sincronizadas com sua agenda. Qualquer tarefa com uma "
+"data aparecerá automaticamente como um evento de calendário."
 
 #: src/Dialogs/CalendarSync.vala:247
 msgid "Disable Sync"
@@ -1915,8 +1923,8 @@ msgid ""
 "Your tasks are now synced with your calendar. Any task with a date will "
 "automatically appear as a calendar event."
 msgstr ""
-"Suas tarefas foram sincronizadas com a agenda. Qualquer tarefa com uma data "
-"agora aparecerá como um evento na agenda."
+"Agora suas tarefas estão sincronizadas com sua agenda. Qualquer tarefa com "
+"data aparecerá automaticamente como um evento de calendário."
 
 #: src/Dialogs/CalendarSync.vala:305
 msgid "OK"
@@ -2076,14 +2084,14 @@ msgstr "Contas Detectadas"
 
 #: src/Dialogs/Preferences/Pages/Accounts/Accounts.vala:242
 msgid "Accounts configured in GNOME Online Accounts"
-msgstr "Contas configuradas em Contas do GNOME Online"
+msgstr "Contas configuradas em Contas on-line do GNOME"
 
 #: src/Dialogs/Preferences/Pages/Accounts/Accounts.vala:290
 #, c-format
 msgid "%d account available to import from GNOME Online Accounts"
 msgid_plural "%d accounts available to import from GNOME Online Accounts"
-msgstr[0] "%d conta disponível para importação de Contas Online do GNOME"
-msgstr[1] "%d contas disponíveis para importação de Contas Online do GNOME"
+msgstr[0] "%d conta disponível para importar das Contas on-line do GNOME"
+msgstr[1] "%d contas disponíveis para importar das Contas on-line do GNOME"
 
 #: src/Dialogs/Preferences/Pages/Accounts/Accounts.vala:334
 msgid "Import"
@@ -2096,15 +2104,15 @@ msgstr "Planify está sincronizando suas tarefas, pode levar um tempinho"
 
 #: src/Dialogs/Preferences/Pages/Accounts/Accounts.vala:492
 msgid "SSL verification is disabled"
-msgstr "Verificação SSL está desabilitada"
+msgstr "A verificação SSL está desabilitada"
 
 #: src/Dialogs/Preferences/Pages/Accounts/Accounts.vala:502
 msgid "Authentication expired"
-msgstr "Autenticação expirou"
+msgstr "Autenticação expirada"
 
 #: src/Dialogs/Preferences/Pages/Accounts/Accounts.vala:520
 msgid "Account migration required"
-msgstr "Necessária uma migração de conta"
+msgstr "É necessário migrar a conta"
 
 #: src/Dialogs/Preferences/Pages/Accounts/Accounts.vala:524
 msgid "Reconnect"
@@ -2242,7 +2250,7 @@ msgstr ""
 
 #: src/Dialogs/Preferences/Pages/Accounts/NextcloudSetup.vala:280
 msgid "Not Now"
-msgstr "Agora Não"
+msgstr "Agora não"
 
 #: src/Dialogs/Preferences/Pages/Accounts/NextcloudSetup.vala:281
 msgid "Enable Deck"
@@ -2332,19 +2340,19 @@ msgstr "Acesse sua conta Todoist para sincronizar suas tarefas"
 
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:113
 msgid "Use API Token instead"
-msgstr "Usar uma API Token"
+msgstr "Usar token de API"
 
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:155
 msgid "API Token"
-msgstr "API Token"
+msgstr "Token de API"
 
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:160
 msgid "Connect using your personal Todoist API token"
-msgstr "Conecte usando sua API Token pessoal do Todoist"
+msgstr "Conecte usando seu token de API pessoal do Todoist"
 
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:176
 msgid "Paste your API token"
-msgstr "Cole sua API Token"
+msgstr "Cole seu token de API"
 
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:181
 msgid "Connect"
@@ -2352,7 +2360,7 @@ msgstr "Conectar"
 
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:188
 msgid "1. Go to Todoist → Settings → Integrations → Developer"
-msgstr "1. Vá para Todoist → Configurações → Integraçãos → Desenvolvedor"
+msgstr "1. Vá para Todoist → Configurações → Integrações → Desenvolvedor"
 
 #: src/Dialogs/Preferences/Pages/Accounts/TodoistSetup.vala:193
 msgid "2. Copy your API token"
@@ -2377,7 +2385,7 @@ msgstr "Aparência"
 
 #: src/Dialogs/Preferences/Pages/Appearance.vala:54
 msgid "Use System Settings"
-msgstr "Usar Configurações do Sistema"
+msgstr "Usar configurações do sistema"
 
 #: src/Dialogs/Preferences/Pages/Appearance.vala:69
 msgid "Use System Accent Color"
@@ -2389,15 +2397,15 @@ msgstr "Selecionar tema"
 
 #: src/Dialogs/Preferences/Pages/Appearance.vala:89
 msgid "Use Adwaita Colors"
-msgstr "Use as cores do Adwaita"
+msgstr "Usar as cores do Adwaita"
 
 #: src/Dialogs/Preferences/Pages/Appearance.vala:90
 msgid "Use the standard GNOME colors in light and dark mode"
-msgstr "Use as cores padrão do GNOME nos modos claro e escuro"
+msgstr "Usar as cores padrão do GNOME nos modos claro e escuro"
 
 #: src/Dialogs/Preferences/Pages/Appearance.vala:106
 msgid "Light Style"
-msgstr "Tema Claro"
+msgstr "Tema claro"
 
 #: src/Dialogs/Preferences/Pages/Appearance.vala:107
 msgid "Clean light theme"
@@ -2405,7 +2413,7 @@ msgstr "Tema claro minimalista"
 
 #: src/Dialogs/Preferences/Pages/Appearance.vala:123
 msgid "Dark Style"
-msgstr "Tema Escuro"
+msgstr "Tema escuro"
 
 #: src/Dialogs/Preferences/Pages/Appearance.vala:124
 msgid "Elegant dark theme"
@@ -2413,7 +2421,7 @@ msgstr "Tema escuro elegante"
 
 #: src/Dialogs/Preferences/Pages/Appearance.vala:140
 msgid "Dark Blue Style"
-msgstr "Tema Azul-Escuro"
+msgstr "Tema azul-escuro"
 
 #: src/Dialogs/Preferences/Pages/Appearance.vala:141
 #: src/Dialogs/Preferences/Pages/Appearance.vala:297
@@ -2427,8 +2435,8 @@ msgstr "Cor de destaque"
 #: src/Dialogs/Preferences/Pages/Appearance.vala:163
 msgid "Custom themes are not available when using the system light theme"
 msgstr ""
-"Temas personalizados não funcionam quando estiver usando o tema claro do "
-"sistema"
+"Os temas personalizados não estão disponíveis quando o sistema está usando o "
+"tema claro"
 
 #: src/Dialogs/Preferences/Pages/Appearance.vala:201
 msgid "Font Size"
@@ -2457,11 +2465,11 @@ msgstr "Backup diário automático"
 
 #: src/Dialogs/Preferences/Pages/Backup.vala:61
 msgid "Creates a backup every day at midnight"
-msgstr "Cria um backup automaticamente todos os dias, a meia noite"
+msgstr "Cria um backup todos os dias à meia-noite"
 
 #: src/Dialogs/Preferences/Pages/Backup.vala:66
 msgid "Backups to Keep"
-msgstr "Backups para Manter"
+msgstr "Backups a manter"
 
 #: src/Dialogs/Preferences/Pages/Backup.vala:67
 msgid "Older backups are removed automatically. Zero keeps them all"
@@ -2505,8 +2513,7 @@ msgid ""
 "Backup copies will also be saved to these folders after each backup is "
 "created."
 msgstr ""
-"Cópias de backup serão salvos também nestas pastas depois de cada criação de "
-"backup."
+"As cópias de backup também serão salvas nestas pastas após cada backup."
 
 #: src/Dialogs/Preferences/Pages/Backup.vala:161
 msgid "Migrate"
@@ -2612,7 +2619,7 @@ msgstr "PayPal"
 
 #: src/Dialogs/Preferences/Pages/Donate.vala:88
 msgid "One-time donation"
-msgstr "Para doação únicas"
+msgstr "Para doação única"
 
 #: src/Dialogs/Preferences/Pages/Donate.vala:101
 msgid "Liberapay"
@@ -2636,7 +2643,7 @@ msgstr "Escolha sua plataforma preferida"
 
 #: src/Dialogs/Preferences/Pages/Donate.vala:141
 msgid "Thank you for your support! 🙏"
-msgstr "Obrigado pelo seu suporte! 🙏"
+msgstr "Obrigado pelo seu apoio! 🙏"
 
 #: src/Dialogs/Preferences/Pages/Donate.vala:148
 msgid "Your contribution helps keep Planify alive and growing."
