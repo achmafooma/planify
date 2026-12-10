@@ -429,35 +429,34 @@ public class Util : GLib.Object {
         Services.EventBus.get_default ().theme_changed ();
     }
 
+    private Gtk.CssProvider? font_scale_provider = null;
+
     public void update_font_scale () {
+        // Only the window: popovers inherit its size, so scaling them too would apply the scale twice.
         string _css = """
-            popover,
             window {
-                font-size: calc(%s * %s);
+                font-size: %s%%;
             }
         """;
 
 
-        var provider = new Gtk.CssProvider ();
-
-        try {
-            #if IS_WINDOWS
-            // GTK doesn't quite get the Windows font size right; use fixed 10pt as our "1.0" size baseline
-            string base_font = "10pt";
-            #else
-            string base_font = "1em";
-            #endif
-            string scale = (Services.Settings.get_default ().get_double ("font-scale")).to_string ();
-            var css = _css.printf (scale, base_font);
-
-            provider.load_from_string (css);
-            Gtk.StyleContext.add_provider_for_display (
-                Gdk.Display.get_default (), provider,
+        if (font_scale_provider == null) {
+            font_scale_provider = new Gtk.CssProvider ();
+            Gtk.StyleContext.add_provider_for_display ( // vala-lint=deprecated
+                Gdk.Display.get_default (), font_scale_provider,
                 Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
             );
-        } catch (GLib.Error e) {
-            debug (e.message);
         }
+
+        #if IS_WINDOWS
+        // GTK doesn't quite get the Windows font size right; use fixed 10pt as our "1.0" size baseline
+        double multiplier = 115;
+        #else
+        string multiplier = 100;
+        #endif
+
+        string scale = (multiplier * Services.Settings.get_default ().get_double ("font-scale")).to_string ();
+        font_scale_provider.load_from_string (_css.printf (scale));
     }
 
     /**
@@ -845,6 +844,23 @@ We hope you’ll enjoy using Planify!""");
         }
 
         return result;
+    }
+
+    public static int compare_versions (string a, string b) {
+        string[] parts_a = a.strip ().replace ("v", "").split (".");
+        string[] parts_b = b.strip ().replace ("v", "").split (".");
+        int length = int.max (parts_a.length, parts_b.length);
+
+        for (int i = 0; i < length; i++) {
+            int value_a = i < parts_a.length ? int.parse (parts_a[i]) : 0;
+            int value_b = i < parts_b.length ? int.parse (parts_b[i]) : 0;
+
+            if (value_a != value_b) {
+                return value_a > value_b ? 1 : -1;
+            }
+        }
+
+        return 0;
     }
 
     public static string generate_extra_data (string ical_url, string etag, string data) {
