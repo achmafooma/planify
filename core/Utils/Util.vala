@@ -456,7 +456,7 @@ public class Util : GLib.Object {
         // GTK doesn't quite get the Windows font size right; use fixed 10pt as our "1.0" size baseline
         double multiplier = 115;
         #else
-        string multiplier = 100;
+        double multiplier = 100;
         #endif
 
         string scale = (multiplier * Services.Settings.get_default ().get_double ("font-scale")).to_string ();

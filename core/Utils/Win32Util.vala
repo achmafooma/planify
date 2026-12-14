@@ -150,6 +150,7 @@ public class Win32Util {
 
     // Converts a Windows timezone ID to a timezone ID that libical understands
     public static string windows_to_ical_timezone (string tzid) {
+        /*
         try {
             string tz_path = GLib.Path.build_filename (
                 get_exe_path(),
@@ -195,7 +196,7 @@ public class Win32Util {
         } catch (Error e) {
             warning ("Failed to load windowsZones.xml: %s", e.message);
         }
-
+        */
         return null;
     }
 
