@@ -325,7 +325,7 @@ public class MainWindow : Adw.ApplicationWindow {
         Services.Settings.get_default ().settings.changed["font-scale"].connect (Util.get_default ().update_font_scale);
 
         global_signals[Services.EventBus.get_default ().pane_selected.connect ((pane_type, id) => {
-            if (Services.EventBus.get_default ().multi_select_enabled) {
+            if (Services.EventBus.get_default ().multi_select_active_in (this)) {
                 clear_multi_select ();
             }
 
@@ -377,7 +377,7 @@ public class MainWindow : Adw.ApplicationWindow {
         })] = Services.EventBus.get_default ();
 
         global_signals[Services.EventBus.get_default ().send_toast.connect ((toast) => {
-            toast_overlay.add_toast (toast);
+            add_toast (toast);
         })] = Services.EventBus.get_default ();
 
         global_signals[Services.EventBus.get_default ().send_error_toast.connect (send_toast_error)] = Services.EventBus.get_default ();
@@ -394,7 +394,7 @@ public class MainWindow : Adw.ApplicationWindow {
                     Services.CalDAV.Core.get_default ().sync.begin (source);
                 }
             });
-            toast_overlay.add_toast (toast);
+            add_toast (toast);
         })] = Services.EventBus.get_default ();
 
         global_signals[Services.EventBus.get_default ().send_task_completed_toast.connect (show_task_completed_toast)] = Services.EventBus.get_default ();
@@ -404,6 +404,10 @@ public class MainWindow : Adw.ApplicationWindow {
         });
 
         global_signals[Services.EventBus.get_default ().open_item.connect ((item) => {
+            if (!Services.EventBus.get_default ().is_item_window (this, true)) {
+                return;
+            }
+
             if (Services.Settings.get_default ().settings.get_boolean ("always-show-details-sidebar")) {
                 views_split_view.show_sidebar = true;
                 item_sidebar_view.present_item (item);
@@ -423,6 +427,10 @@ public class MainWindow : Adw.ApplicationWindow {
         })] = Services.EventBus.get_default ();
 
         global_signals[Services.EventBus.get_default ().close_item.connect (() => {
+            if (!Services.EventBus.get_default ().is_item_window (this, true)) {
+                return;
+            }
+
             views_split_view.show_sidebar = false;
         })] = Services.EventBus.get_default ();
 
@@ -448,39 +456,7 @@ public class MainWindow : Adw.ApplicationWindow {
         global_signals[details_sidebar_id] = Services.Settings.get_default ().settings;
 
         global_signals[Services.EventBus.get_default ().theme_changed.connect (() => {
-            Appearance appearance_mode = Appearance.get_default ();
-
-            // Need to check if we're in the 'system-appearance' mode and adjust accordingly
-            bool system_dark = false;
-            bool system_appearance = Services.Settings.get_default ().settings.get_boolean ("system-appearance");
-            if (system_appearance) {
-                system_dark = color_scheme_settings.prefers_color_scheme == ColorSchemeSettings.Settings.ColorScheme.DARK;
-            }
-
-            remove_css_class ("theme-dark");
-            remove_css_class ("theme-dark-blue");
-            remove_css_class ("adwaita-colors");
-
-            // Adwaita colors replace the Dark and Dark Blue palettes.
-            if (Services.Settings.get_default ().settings.get_boolean ("use-adwaita-colors")) {
-                add_css_class ("adwaita-colors");
-
-                if (Util.get_default ().is_dark_mode_active ()) {
-                    add_css_class ("theme-dark");
-                }
-            } else if (
-                (
-                    appearance_mode == Appearance.DARK ||
-                    // system-appearance & dark, but we haven't picked a dark theme
-                    (system_dark && appearance_mode == Appearance.LIGHT)
-                ) &&
-                    // but NOT if system appearance & light, with a dark setting
-                    !(system_appearance && !system_dark && appearance_mode != Appearance.LIGHT)
-            ) {
-                add_css_class ("theme-dark");
-            } else if (appearance_mode == Appearance.DARK_BLUE) {
-                add_css_class ("theme-dark-blue");
-            }
+            apply_theme_classes (this);
         })] = Services.EventBus.get_default ();
 
         var key_controller = new Gtk.EventControllerKey ();
@@ -495,7 +471,7 @@ public class MainWindow : Adw.ApplicationWindow {
                     return true;
                 }
 
-                if (Services.EventBus.get_default ().multi_select_enabled) {
+                if (Services.EventBus.get_default ().multi_select_active_in (this)) {
                     clear_multi_select ();
                     return true;
                 }
@@ -568,6 +544,8 @@ public class MainWindow : Adw.ApplicationWindow {
                 hide ();
                 return true;
             }
+            // Quitting: views opened in their own window go too, or the app would keep running.
+            Planify.instance.close_view_windows ();
             Planify.instance.release_background_hold ();
             return false;
         });
@@ -987,10 +965,44 @@ public class MainWindow : Adw.ApplicationWindow {
         toast.button_label = _("See More");
 
         toast.button_clicked.connect (() => {
-            (new Dialogs.ErrorDialog (error_code, error_message)).present (this);
+            (new Dialogs.ErrorDialog (error_code, error_message)).present (toast_window ());
         });
 
-        toast_overlay.add_toast (toast);
+        add_toast (toast);
+    }
+
+    // Shared with ViewWindow, so views opened in their own window use the same palette.
+    public static void apply_theme_classes (Gtk.Widget window) {
+        Appearance appearance_mode = Appearance.get_default ();
+        window.remove_css_class ("theme-dark");
+        window.remove_css_class ("theme-dark-blue");
+        window.remove_css_class ("adwaita-colors");
+
+        // Adwaita colors replace the Dark and Dark Blue palettes.
+        if (Services.Settings.get_default ().settings.get_boolean ("use-adwaita-colors")) {
+            window.add_css_class ("adwaita-colors");
+
+            if (Util.get_default ().is_dark_mode_active ()) {
+                window.add_css_class ("theme-dark");
+            }
+        } else if (Util.get_default ().is_dark_mode_active ()) {
+            window.add_css_class (appearance_mode == Appearance.DARK_BLUE ? "theme-dark-blue" : "theme-dark");
+        }
+    }
+
+    // The window the user is in: a view opened in its own window shows its own toasts.
+    private Gtk.Window toast_window () {
+        Gtk.Window? view_window = Planify.instance.get_active_view_window ();
+        return view_window ?? this;
+    }
+
+    private void add_toast (Adw.Toast toast) {
+        var view_window = Planify.instance.get_active_view_window ();
+        if (view_window != null) {
+            view_window.add_toast (toast);
+        } else {
+            toast_overlay.add_toast (toast);
+        }
     }
 
     public void show_task_completed_toast (string project_id) {
@@ -1009,7 +1021,7 @@ public class MainWindow : Adw.ApplicationWindow {
             project.update_local ();
         });
 
-        toast_overlay.add_toast (toast);
+        add_toast (toast);
     }
 
     private void about_dialog () {

@@ -130,7 +130,6 @@ src/Dialogs/Preferences/Pages/General.vala
 src/Dialogs/Preferences/Pages/HomeView.vala
 src/Dialogs/Preferences/Pages/QuickAdd.vala
 src/Dialogs/Preferences/Pages/Sidebar.vala
-src/Dialogs/Preferences/Pages/TaskSetting.vala
 src/Dialogs/Preferences/PreferencesWindow.vala
 src/Dialogs/ProductivityReport/HeatMap.vala
 src/Dialogs/ProductivityReport/ProductivityReport.vala
@@ -147,6 +146,7 @@ src/Dialogs/QuickFind/QuickFindSectionSorter.vala
 src/Dialogs/QuickFind/Synapse.vala
 src/Dialogs/Section.vala
 src/Layouts/FilterPaneChild.vala
+src/Layouts/FilterPaneModel.vala
 src/Layouts/FilterPaneRow.vala
 src/Layouts/HeaderBar.vala
 src/Layouts/ItemBase.vala
@@ -173,6 +173,7 @@ src/Services/Notification.vala
 src/Services/ProductivityService.vala
 src/Services/TimeMonitor.vala
 src/Utils/TaskUtils.vala
+src/ViewWindow.vala
 src/Views/Filter.vala
 src/Views/Label/Label.vala
 src/Views/Label/LabelSourceRow.vala
@@ -203,6 +204,7 @@ src/Widgets/FilterFlowBoxChild.vala
 src/Widgets/IgnoreSSLSwitchRow.vala
 src/Widgets/ItemChangeHistoryRow.vala
 src/Widgets/ItemDetailCompleted.vala
+src/Widgets/LabelsFlow.vala
 src/Widgets/LabelsSummary.vala
 src/Widgets/MagicButton.vala
 src/Widgets/MultiSelectToolbar.vala

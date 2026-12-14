@@ -33,6 +33,7 @@ endif
 sources = files(
   'App.vala',
   'MainWindow.vala',
+  'ViewWindow.vala',
 
   'Objects/Backup.vala',
   'Services/ActionManager.vala',
@@ -48,6 +49,7 @@ sources = files(
   'Utils/TaskUtils.vala',
 
   'Layouts/Sidebar.vala',
+  'Layouts/FilterPaneModel.vala',
   'Layouts/FilterPaneChild.vala',
   'Layouts/FilterPaneRow.vala',
   'Layouts/ProjectRow.vala',
@@ -69,6 +71,7 @@ sources = files(
   'Widgets/SyncButton.vala',
   'Widgets/MultiSelectToolbar.vala',
   'Widgets/SubItems.vala',
+  'Widgets/LabelsFlow.vala',
   'Widgets/LabelsSummary.vala',
   'Widgets/SectionsOrderPopover.vala',
   'Widgets/ScrolledWindow.vala',
@@ -139,7 +142,6 @@ sources = files(
   'Dialogs/Preferences/Pages/Appearance.vala',
   'Dialogs/Preferences/Pages/HomeView.vala',
   'Dialogs/Preferences/Pages/General.vala',
-  'Dialogs/Preferences/Pages/TaskSetting.vala',
   'Dialogs/Preferences/Pages/QuickAdd.vala',
   'Dialogs/Preferences/Pages/Donate.vala',
   'Dialogs/Preferences/Pages/Accounts/Accounts.vala',
