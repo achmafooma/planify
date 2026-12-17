@@ -154,6 +154,10 @@ public class Layouts.ItemRow : Layouts.ItemBase {
                     return Source.REMOVE;
                 });
             } else if (!value) {
+                if (was_edit) {
+                    return_focus_to_row ();
+                }
+
                 remove_css_class ("no-selectable");
                 remove_css_class ("task-editing");
                 itemrow_box.remove_css_class ("card");
@@ -674,7 +678,13 @@ public class Layouts.ItemRow : Layouts.ItemBase {
         signals_map[handle_gesture_click.released.connect ((n_press, x, y) => {
             var modifier = handle_gesture_click.get_current_event_state ();
 
-            if ((modifier & Gdk.ModifierType.CONTROL_MASK) != 0 &&
+            if ((modifier & Gdk.ModifierType.SHIFT_MASK) != 0 &&
+                Services.EventBus.get_default ().multi_select_active_in (this)) {
+                Services.EventBus.get_default ().select_range (this);
+                return;
+            }
+
+            if ((modifier & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.SHIFT_MASK)) != 0 &&
                 !Services.EventBus.get_default ().multi_select_active_elsewhere (this)) {
                 Idle.add (() => {
                     if (item.project == null) {
@@ -816,6 +826,12 @@ public class Layouts.ItemRow : Layouts.ItemBase {
         select_checkbutton.add_controller (multiselect_gesture);
         signals_map[multiselect_gesture.pressed.connect (() => {
             multiselect_gesture.set_state (Gtk.EventSequenceState.CLAIMED);
+
+            if ((multiselect_gesture.get_current_event_state () & Gdk.ModifierType.SHIFT_MASK) != 0) {
+                Services.EventBus.get_default ().select_range (this);
+                return;
+            }
+
             select_checkbutton.active = !select_checkbutton.active;
             selected_toggled (select_checkbutton.active);
         })] = multiselect_gesture;
@@ -992,6 +1008,53 @@ public class Layouts.ItemRow : Layouts.ItemBase {
             Services.EventBus.get_default ().select_item (this);
         } else {
             Services.EventBus.get_default ().unselect_item (this);
+        }
+    }
+
+    public override bool is_editing {
+        get {
+            return _edit;
+        }
+    }
+
+    public override bool can_reorder {
+        get {
+            return drag_enabled && reorder_enabled;
+        }
+    }
+
+    public override void open_details () {
+        if (Services.Settings.get_default ().settings.get_boolean ("attention-at-one") &&
+            Services.EventBus.get_default ().item_edit_active) {
+            Services.EventBus.get_default ().close_item_edit ();
+        }
+
+        show_details ();
+    }
+
+    private void return_focus_to_row () {
+        var window = get_root () as Gtk.Window;
+        var focus = window != null ? window.get_focus () : null;
+        if (get_mapped () && (focus == null || focus.is_ancestor (this))) {
+            grab_focus ();
+        }
+    }
+
+    public override void toggle_selected () {
+        select_checkbutton.active = !select_checkbutton.active;
+        selected_toggled (select_checkbutton.active);
+    }
+
+    public override void toggle_checked () {
+        if (checked_button.sensitive) {
+            checked_button.active = !checked_button.active;
+        }
+    }
+
+    public override void select_in_multi_select () {
+        if (!select_checkbutton.active) {
+            select_checkbutton.active = true;
+            selected_toggled (true);
         }
     }
 
@@ -1724,6 +1787,7 @@ public class Layouts.ItemRow : Layouts.ItemBase {
             main_revealer.reveal_child = true;
         })] = toast;
 
+        Services.EventBus.get_default ().register_undo_toast (toast);
         Services.EventBus.get_default ().send_toast (toast);
     }
 

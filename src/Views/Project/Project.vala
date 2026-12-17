@@ -34,9 +34,11 @@ public class Views.Project : Adw.Bin {
 #if WITH_EVOLUTION
     private Widgets.ContextMenu.MenuItem calendar_sync_item;
 #endif
-    private Widgets.MultiSelectToolbar multiselect_toolbar;
+    internal Widgets.MultiSelectToolbar multiselect_toolbar;
+    private GLib.WeakRef selection_anchor = GLib.WeakRef (null);
     private Gtk.Revealer indicator_revealer;
     private Gtk.Popover context_menu;
+
 
     public ProjectViewStyle view_style {
         get {
@@ -190,6 +192,20 @@ public class Views.Project : Adw.Bin {
         };
         right_click.pressed.connect (on_right_click);
         add_controller (right_click);
+
+        add_controller (Views.ProjectShortcuts.create_controller ());
+
+        signal_map[Services.EventBus.get_default ().select_item.connect ((row) => {
+            if (row is Layouts.ItemBase && row.is_ancestor (this)) {
+                selection_anchor.set (row);
+            }
+        })] = Services.EventBus.get_default ();
+
+        signal_map[Services.EventBus.get_default ().select_range.connect ((row) => {
+            if (row is Layouts.ItemBase && row.is_ancestor (this) && get_mapped ()) {
+                select_range_to ((Layouts.ItemBase) row);
+            }
+        })] = Services.EventBus.get_default ();
 
         signal_map[project.updated.connect (() => {
             headerbar.title = project.is_inbox_project ? _("Inbox") : project.name;
@@ -859,7 +875,34 @@ public class Views.Project : Adw.Bin {
         dialog.present (this);
     }
 
-    private void clear_multi_select () {
+    internal Gtk.Revealer tasks_container {
+        get {
+            return project_view_revealer;
+        }
+    }
+
+    private void select_range_to (Layouts.ItemBase target) {
+        var rows = Views.ProjectShortcuts.get_visible_tasks (project_view_revealer);
+
+        int end = rows.index_of (target);
+        if (end < 0) {
+            return;
+        }
+
+        var anchor = selection_anchor.get () as Layouts.ItemBase;
+        int start = anchor != null ? rows.index_of (anchor) : -1;
+        if (start < 0) {
+            start = end;
+        }
+
+        for (int i = int.min (start, end); i <= int.max (start, end); i++) {
+            rows[i].select_in_multi_select ();
+        }
+
+        selection_anchor.set (target);
+    }
+
+    internal void clear_multi_select () {
         Services.EventBus.get_default ().multi_select_enabled = false;
         Services.EventBus.get_default ().show_multi_select (false);
         Services.EventBus.get_default ().unselect_all ();

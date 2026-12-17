@@ -437,7 +437,11 @@ public class MainWindow : Adw.ApplicationWindow {
         views_split_view.notify["show-sidebar"].connect (() => {
             if (!views_split_view.show_sidebar) {
                 item_sidebar_view.clean_up ();
-                fake_button.grab_focus ();
+
+                var opener = Services.EventBus.get_default ().get_item_opener (this);
+                if (opener == null || !opener.grab_focus ()) {
+                    fake_button.grab_focus ();
+                }
             }
         });
 
@@ -458,6 +462,8 @@ public class MainWindow : Adw.ApplicationWindow {
         global_signals[Services.EventBus.get_default ().theme_changed.connect (() => {
             apply_theme_classes (this);
         })] = Services.EventBus.get_default ();
+
+        ((Gtk.Widget) this).add_controller (create_undo_shortcut ());
 
         var key_controller = new Gtk.EventControllerKey ();
         ((Gtk.Widget) this).add_controller (key_controller);
@@ -969,6 +975,24 @@ public class MainWindow : Adw.ApplicationWindow {
         });
 
         add_toast (toast);
+    }
+
+    public static Gtk.ShortcutController create_undo_shortcut () {
+        var controller = new Gtk.ShortcutController ();
+        controller.add_shortcut (new Gtk.Shortcut (
+            Gtk.ShortcutTrigger.parse_string ("<Control>z"),
+            new Gtk.CallbackAction ((widget, args) => {
+                var window = widget.get_root () as Gtk.Window;
+                var focus = window != null ? window.get_focus () : null;
+                if (focus is Gtk.Editable || focus is Gtk.TextView) {
+                    return false;
+                }
+
+                return Services.EventBus.get_default ().undo_last ();
+            })
+        ));
+
+        return controller;
     }
 
     // Shared with ViewWindow, so views opened in their own window use the same palette.

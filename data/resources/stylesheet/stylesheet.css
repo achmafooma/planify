@@ -467,6 +467,14 @@ entry.flat:focus-within {
     padding: 0;
 }
 
+.quick-add-added-check {
+    color: @accent_color;
+}
+
+.check-pop-animation {
+    animation: check-pop 260ms ease-out;
+}
+
 .fancy-turn-animation,
 .fancy-turn-animation image {
     animation: fancy-turn 0.7s ease-in-out;
@@ -776,6 +784,15 @@ checkbutton.theme-selector radio:checked {
     transform: scale(1);
     transform-origin: center center;
     border-radius: 12px;
+}
+
+.board-item {
+    border-radius: 12px;
+}
+
+.board-item:focus-visible .task-item {
+    box-shadow: 0 0 0 2px alpha(@accent_color, 0.7);
+    border-radius: 9px;
 }
 
 .task-item.complete {

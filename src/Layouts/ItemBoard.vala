@@ -134,9 +134,9 @@ public class Layouts.ItemBoard : Layouts.ItemBase {
     }
 
     construct {
-        add_css_class ("br-12");
         add_css_class ("row");
         add_css_class ("no-padding");
+        add_css_class ("board-item");
 
         motion_top_grid = new Gtk.Grid () {
             css_classes = { "drop-area", "drop-target" },
@@ -403,6 +403,12 @@ public class Layouts.ItemBoard : Layouts.ItemBase {
         select_checkbutton.add_controller (select_button_gesture);
         signals_map[select_button_gesture.pressed.connect (() => {
             select_button_gesture.set_state (Gtk.EventSequenceState.CLAIMED);
+
+            if ((select_button_gesture.get_current_event_state () & Gdk.ModifierType.SHIFT_MASK) != 0) {
+                Services.EventBus.get_default ().select_range (this);
+                return;
+            }
+
             select_checkbutton.active = !select_checkbutton.active;
             selected_toggled (select_checkbutton.active);
         })] = select_button_gesture;
@@ -412,7 +418,13 @@ public class Layouts.ItemBoard : Layouts.ItemBase {
         signals_map[detail_gesture_click.released.connect ((n_press, x, y) => {
             var modifier = detail_gesture_click.get_current_event_state ();
             
-            if ((modifier & Gdk.ModifierType.CONTROL_MASK) != 0 &&
+            if ((modifier & Gdk.ModifierType.SHIFT_MASK) != 0 &&
+                Services.EventBus.get_default ().multi_select_active_in (this)) {
+                Services.EventBus.get_default ().select_range (this);
+                return;
+            }
+
+            if ((modifier & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.SHIFT_MASK)) != 0 &&
                 !Services.EventBus.get_default ().multi_select_active_elsewhere (this)) {
                 Idle.add (() => {
                     if (item.project == null) {
@@ -1361,6 +1373,7 @@ public class Layouts.ItemBoard : Layouts.ItemBase {
             main_revealer.reveal_child = true;
         });
 
+        Services.EventBus.get_default ().register_undo_toast (toast);
         Services.EventBus.get_default ().send_toast (toast);
     }
 
@@ -1394,6 +1407,28 @@ public class Layouts.ItemBoard : Layouts.ItemBase {
             Services.EventBus.get_default ().select_item (this);
         } else {
             Services.EventBus.get_default ().unselect_item (this);
+        }
+    }
+
+    public override void open_details () {
+        open_detail ();
+    }
+
+    public override void toggle_selected () {
+        select_checkbutton.active = !select_checkbutton.active;
+        selected_toggled (select_checkbutton.active);
+    }
+
+    public override void toggle_checked () {
+        if (checked_button.sensitive) {
+            checked_button.active = !checked_button.active;
+        }
+    }
+
+    public override void select_in_multi_select () {
+        if (!select_checkbutton.active) {
+            select_checkbutton.active = true;
+            selected_toggled (true);
         }
     }
 

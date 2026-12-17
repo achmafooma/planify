@@ -88,6 +88,31 @@ public class Services.EventBus : Object {
 
     // Notifications
     public signal void send_toast (Adw.Toast toast);
+
+    private Adw.Toast? undo_toast = null;
+
+    public void register_undo_toast (Adw.Toast toast) {
+        undo_toast = toast;
+
+        toast.dismissed.connect ((sender) => {
+            if (undo_toast == sender) {
+                undo_toast = null;
+            }
+        });
+    }
+
+    public bool undo_last () {
+        var toast = undo_toast;
+        if (toast == null) {
+            return false;
+        }
+
+        undo_toast = null;
+        GLib.Signal.emit_by_name (toast, "button-clicked");
+        toast.dismiss ();
+        return true;
+    }
+
     public signal void send_error_toast (int error_code, string error_message);
     public signal void send_conflict_toast (Objects.Source source);
     public signal void send_task_completed_toast (string project_id);
@@ -96,6 +121,7 @@ public class Services.EventBus : Object {
     public bool multi_select_enabled = false;
     public signal void show_multi_select (bool enabled);
     public signal void select_item (Gtk.Widget itemrow);
+    public signal void select_range (Gtk.Widget itemrow);
     public signal void unselect_item (Gtk.Widget itemrow);
     public signal void unselect_all ();
 
@@ -149,9 +175,23 @@ public class Services.EventBus : Object {
     // has its own sidebar; null means the main window.
     public weak Gtk.Window? item_window = null;
 
+    // The task row the details sidebar was opened from; weak, the row can go away meanwhile.
+    private GLib.WeakRef item_opener = GLib.WeakRef (null);
+
     public void open_item_from (Gtk.Widget widget, Objects.Item item) {
         item_window = widget.get_root () as Gtk.Window;
+        item_opener.set (widget);
         open_item (item);
+    }
+
+    // The row that opened the details sidebar, if it's still shown in @window.
+    public Gtk.Widget? get_item_opener (Gtk.Window window) {
+        var opener = item_opener.get () as Gtk.Widget;
+        if (opener == null || opener.get_root () != window || !opener.get_mapped ()) {
+            return null;
+        }
+
+        return opener;
     }
 
     public void close_item_from (Gtk.Widget widget) {

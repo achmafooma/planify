@@ -391,6 +391,11 @@ public class ViewWindow : Adw.ApplicationWindow {
         split_view.notify["show-sidebar"].connect (() => {
             if (!split_view.show_sidebar) {
                 item_sidebar_view.clean_up ();
+
+                var opener = Services.EventBus.get_default ().get_item_opener (this);
+                if (opener != null) {
+                    opener.grab_focus ();
+                }
             }
         });
 
@@ -445,9 +450,27 @@ public class ViewWindow : Adw.ApplicationWindow {
             actions.add_action (new_section);
         }
 
+        var close_window = new SimpleAction (Services.ActionManager.ACTION_QUIT_W, null);
+        close_window.activate.connect (() => {
+            close ();
+        });
+        actions.add_action (close_window);
+
+        var quit = new SimpleAction (Services.ActionManager.ACTION_QUIT_Q, null);
+        quit.activate.connect (() => {
+            var main_window = Planify.instance.main_window;
+            if (main_window != null) {
+                main_window.activate_action_variant (
+                    Services.ActionManager.ACTION_PREFIX + Services.ActionManager.ACTION_QUIT_Q, null
+                );
+            }
+        });
+        actions.add_action (quit);
+
         insert_action_group ("win", actions);
 
-        // Same as the main window: Escape or a click outside the task ends "attention at one".
+        ((Gtk.Widget) this).add_controller (MainWindow.create_undo_shortcut ());
+
         var key_controller = new Gtk.EventControllerKey ();
         ((Gtk.Widget) this).add_controller (key_controller);
         key_controller.key_pressed.connect ((keyval, keycode, state) => {
