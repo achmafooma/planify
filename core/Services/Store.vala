@@ -1313,6 +1313,30 @@ public class Services.Store : GLib.Object {
         }
     }
 
+    public Gee.ArrayList<Objects.Label> get_unused_labels (string source_id) {
+        Gee.ArrayList<Objects.Label> return_value = new Gee.ArrayList<Objects.Label> ();
+
+        foreach (Objects.Label label in get_labels_by_source (source_id)) {
+            if (!is_label_used (label)) {
+                return_value.add (label);
+            }
+        }
+
+        return return_value;
+    }
+
+    private bool is_label_used (Objects.Label label) {
+        lock (_items) {
+            foreach (Objects.Item item in items) {
+                if (item != null && item.has_label (label.id)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     public Gee.ArrayList<Objects.Item> get_items_unlabeled (bool checked = true) {
         Gee.ArrayList<Objects.Item> return_value = new Gee.ArrayList<Objects.Item> ();
         lock (_items) {
@@ -1373,11 +1397,13 @@ public class Services.Store : GLib.Object {
             return false;
         }
 
-        var date = Utils.Datetime.get_date_only (item.due.datetime);
-        var start = Utils.Datetime.get_date_only (start_date);
-        var end = Utils.Datetime.get_date_only (end_date);
+        int day = calendar_day (item.due.datetime);
 
-        return date.compare (start) >= 0 && date.compare (end) <= 0 && !item.was_archived ();
+        return day >= calendar_day (start_date) && day <= calendar_day (end_date) && !item.was_archived ();
+    }
+
+    private static int calendar_day (GLib.DateTime date) {
+        return date.get_year () * 10000 + date.get_month () * 100 + date.get_day_of_month ();
     }
 
     public bool valid_item_by_month (Objects.Item item, GLib.DateTime date, bool checked = true) {
@@ -1413,7 +1439,7 @@ public class Services.Store : GLib.Object {
             return false;
         }
 
-        var now = new GLib.DateTime.now_local ();
+        var now = Utils.Datetime.recent_now ();
         return item.due.datetime.compare (now) < 0 &&
                !Utils.Datetime.is_same_day (item.due.datetime, now) && !item.was_archived ();
     }
