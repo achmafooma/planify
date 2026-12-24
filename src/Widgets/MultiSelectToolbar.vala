@@ -39,6 +39,8 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
     private Gee.HashMap<string, Objects.Label> _initial_labels = new Gee.HashMap<string, Objects.Label> ();
     public signal void closed ();
     
+    private const int MAX_PARENT_DEPTH = 1000;
+
     public bool has_selection {
         get {
             return items_selected.size > 0;
@@ -97,6 +99,7 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
             valign = Gtk.Align.CENTER,
             halign = Gtk.Align.CENTER,
             icon_name = "view-more-symbolic",
+            tooltip_text = _("More Actions"),
             popover = build_menu_popover ()
         };
 
@@ -183,9 +186,10 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
             var dialog = new Dialogs.ProjectPicker.ProjectPicker.for_projects ();
 
             dialog.project = project;
+            dialog.show_sections = true;
 
-            dialog.changed.connect ((type, id) => {
-                move (Services.Store.instance ().get_project (id));
+            dialog.destination_selected.connect ((destination, section_id) => {
+                move (destination, section_id);
             });
 
             dialog.present (this);
@@ -252,11 +256,10 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
 
     private void set_deadline (GLib.DateTime? date) {
         Gee.ArrayList<Objects.Item> objects = new Gee.ArrayList<Objects.Item> ();
-        string deadline_date = date == null ? "" : date.to_string ();
 
         foreach (string key in items_selected.keys) {
             var item = items_selected[key].item;
-            item.deadline_date = deadline_date;
+            item.set_deadline_from_picker (date);
             objects.add (item);
         }
 
@@ -274,7 +277,7 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
 
             if (first == null) {
                 first = item;
-            } else if (first.deadline_date != item.deadline_date) {
+            } else if (!first.same_deadline_day (item)) {
                 same = false;
             }
         }
@@ -526,12 +529,30 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
         label_button.labels = _labels;
     }
 
-    public void move (Objects.Project project) {
+    private bool has_selected_ancestor (Objects.Item item) {
+        var parent = item.parent;
+        for (int depth = 0; parent != null && depth < MAX_PARENT_DEPTH; depth++) {
+            if (items_selected.has_key (parent.id)) {
+                return true;
+            }
+
+            parent = parent.parent;
+        }
+
+        return false;
+    }
+
+    // section_id only applies to tasks of the same account; others move without a section.
+    public void move (Objects.Project project, string section_id = "") {
         int count = items_selected.size;
         bool skipped_deck = false;
 
         foreach (string key in items_selected.keys) {
             var item = items_selected[key].item;
+
+            if (has_selected_ancestor (item)) {
+                continue;
+            }
 
             string project_id = project.id;
 
@@ -547,8 +568,8 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
             if (item.project.source_id != project.source_id) {
                 Util.get_default ().move_backend_type_item.begin (item, project, "", false);
             } else {
-                if (item.project_id != project_id || item.section_id != "") {
-                    item.move (project, "", false);
+                if (item.project_id != project_id || item.section_id != section_id) {
+                    item.move (project, section_id, false);
                 }
             }
         }

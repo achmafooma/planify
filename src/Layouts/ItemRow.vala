@@ -45,8 +45,6 @@ public class Layouts.ItemRow : Layouts.ItemBase {
     #endif
 
     private Gtk.Revealer description_image_revealer;
-    private Gtk.Revealer reminder_revealer;
-    private Gtk.Label reminder_count;
     private Gtk.Label deadline_label;
     private Gtk.Box deadline_box;
     private Gtk.Revealer deadline_revealer;
@@ -483,6 +481,7 @@ public class Layouts.ItemRow : Layouts.ItemBase {
 
         menu_button = new Gtk.MenuButton () {
             icon_name = "view-more-symbolic",
+            tooltip_text = _("Task Actions"),
             css_classes = { "flat" },
             hexpand = Services.EventBus.get_default ().mobile_mode ? true : false,
             halign = Services.EventBus.get_default ().mobile_mode ? Gtk.Align.END : Gtk.Align.FILL
@@ -900,12 +899,12 @@ public class Layouts.ItemRow : Layouts.ItemBase {
 
         signals_map[hide_subtask_button.clicked.connect (() => {
             item.collapsed = !item.collapsed;
-            item.update_local ();
+            Services.Store.instance ().save_item_collapsed (item);
         })] = hide_subtask_button;
 
         signals_map[show_subtasks_button.clicked.connect (() => {
             item.collapsed = !item.collapsed;
-            item.update_local ();
+            Services.Store.instance ().save_item_collapsed (item);
         })] = show_subtasks_button;
 
         signals_map[subitems.children_changes.connect (() => {
@@ -914,6 +913,7 @@ public class Layouts.ItemRow : Layouts.ItemBase {
 
         signals_map[item.collapsed_change.connect (() => {
             subitems.reveal_child = item.collapsed;
+            show_subtasks_label.label = item.collapsed ? _ ("Hide Sub-tasks") : _ ("Show Sub-tasks");
 
             if (item.collapsed) {
                 hide_subtask_button.add_css_class ("opened");
@@ -1113,9 +1113,7 @@ public class Layouts.ItemRow : Layouts.ItemBase {
         _verify_item_type ();
 
         if (markdown_editor != null) {
-            destroy_markdown_signals ();
             markdown_editor.set_text (item.description);
-            build_markdown_signals ();
         }
         
         project_name_label.label = item.project.name;
@@ -1212,11 +1210,6 @@ public class Layouts.ItemRow : Layouts.ItemBase {
 
     private void check_description () {
         description_image_revealer.reveal_child = !edit && item.description != null && Util.get_default ().line_break_to_space (item.description).length > 0;
-    }
-
-    private void check_reminders () {
-        reminder_count.label = item.reminders.size.to_string ();
-        reminder_revealer.reveal_child = !edit && item.reminders.size > 0;
     }
 
     private void check_deadline () {
@@ -1354,13 +1347,11 @@ public class Layouts.ItemRow : Layouts.ItemBase {
             }
 
             dialog.project = item.project;
+            dialog.show_sections = true;
+            dialog.current_section_id = item.section_id;
 
-            signals_map[dialog.changed.connect ((type, id) => {
-                if (type == "project") {
-                    move (Services.Store.instance ().get_project (id), "");
-                } else {
-                    move (item.project, id);
-                }
+            signals_map[dialog.destination_selected.connect ((project, section_id) => {
+                move (project, section_id);
             })] = dialog;
 
             dialog.present (this);
@@ -1485,13 +1476,11 @@ public class Layouts.ItemRow : Layouts.ItemBase {
 
             signals_map[move_item.clicked.connect (() => {
                 var dialog = new Dialogs.ProjectPicker.ProjectPicker.for_projects ();
+                dialog.show_sections = true;
+                dialog.current_section_id = item.section_id;
 
-                signals_map[dialog.changed.connect ((type, id) => {
-                    if (type == "project") {
-                        move (Services.Store.instance ().get_project (id), "");
-                    } else {
-                        move (item.project, id);
-                    }
+                signals_map[dialog.destination_selected.connect ((project, section_id) => {
+                    move (project, section_id);
                 })] = dialog;
 
                 dialog.project = item.project;
@@ -1535,7 +1524,7 @@ public class Layouts.ItemRow : Layouts.ItemBase {
     }
 
     public void update_deadline (GLib.DateTime ? date) {
-        item.deadline_date = date == null ? "" : date.to_string ();
+        item.set_deadline_from_picker (date);
         item.update_async ();
     }
 
@@ -1742,12 +1731,14 @@ public class Layouts.ItemRow : Layouts.ItemBase {
 
         if (picked_item.project.source_type == SourceType.LOCAL) {
             target_item.collapsed = true;
+            Services.Store.instance ().save_item_collapsed (target_item);
             Services.Store.instance ().update_item (picked_item);
             Services.EventBus.get_default ().item_moved (picked_item, old_project_id, old_section_id, old_parent_id);
         } else if (picked_item.project.source_type == SourceType.TODOIST) {
             Services.Todoist.get_default ().move_item.begin (picked_item, "parent_id", picked_item.parent_id, (obj, res) => {
                 if (Services.Todoist.get_default ().move_item.end (res).status) {
                     target_item.collapsed = true;
+                    Services.Store.instance ().save_item_collapsed (target_item);
                     Services.Store.instance ().update_item (picked_item);
                     Services.EventBus.get_default ().item_moved (picked_item, old_project_id, old_section_id, old_parent_id);
                 }
@@ -1756,6 +1747,7 @@ public class Layouts.ItemRow : Layouts.ItemBase {
             Utils.TaskUtils.google_make_subtask.begin (picked_item, target_item, old_parent_id, old_section_id, (obj, res) => {
                 if (Utils.TaskUtils.google_make_subtask.end (res)) {
                     target_item.collapsed = true;
+                    Services.Store.instance ().save_item_collapsed (target_item);
                     Services.Store.instance ().update_item (picked_item);
                     Services.EventBus.get_default ().item_moved (picked_item, old_project_id, old_section_id, old_parent_id);
                 }
@@ -1765,6 +1757,7 @@ public class Layouts.ItemRow : Layouts.ItemBase {
             caldav_client.add_item.begin (picked_item, true, (obj, res) => {
                 if (caldav_client.add_item.end (res).status) {
                     target_item.collapsed = true;
+                    Services.Store.instance ().save_item_collapsed (target_item);
                     Services.Store.instance ().update_item (picked_item);
                     Services.EventBus.get_default ().item_moved (picked_item, old_project_id, old_section_id, old_parent_id);
                 }
@@ -2037,7 +2030,7 @@ public class Layouts.ItemRow : Layouts.ItemBase {
 
         markdown_handlerses[markdown_editor.text_changed.connect (() => {
             update_content_description ();
-        })] = markdown_editor.buffer;
+        })] = markdown_editor;
     }
 
     private void build_detail_widgets () {
@@ -2187,18 +2180,24 @@ public class Layouts.ItemRow : Layouts.ItemBase {
 
         markdown_editor.cleanup ();
         destroy_markdown_signals ();
-        
+
+        // Cleared now, not after the transition: an update meanwhile would rebuild signals on
+        // an editor that is about to be freed.
+        markdown_editor = null;
         markdown_revealer.reveal_child = false;
-        
+
         if (markdown_revealer.transition_duration > 0) {
+            // The old editor isn't captured, so it's still freed with the row. If the task was
+            // reopened meanwhile, the revealer already holds the new editor.
             Timeout.add (markdown_revealer.transition_duration, () => {
-                markdown_revealer.child = null;
-                markdown_editor = null;
+                if (markdown_editor == null) {
+                    markdown_revealer.child = null;
+                }
+
                 return GLib.Source.REMOVE;
             });
         } else {
             markdown_revealer.child = null;
-            markdown_editor = null;
         }
     }
 

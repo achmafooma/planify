@@ -85,8 +85,7 @@ public class Layouts.SectionRow : Gtk.ListBoxRow {
     }
 
     public SectionRow.for_project (Objects.Project project) {
-        var section = new Objects.Section ();
-        section.id = "";
+        var section = new Objects.Section.no_section ();
         section.project_id = project.id;
         section.name = _ ("(No Section)");
 
@@ -139,6 +138,7 @@ public class Layouts.SectionRow : Gtk.ListBoxRow {
             halign = Gtk.Align.CENTER,
             popover = build_context_menu (),
             icon_name = "view-more-symbolic",
+            tooltip_text = _("Section Actions"),
             css_classes = { "flat" }
         };
 

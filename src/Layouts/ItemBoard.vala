@@ -37,8 +37,6 @@ public class Layouts.ItemBoard : Layouts.ItemBase {
     private Gtk.Box deadline_box;
 
     private Widgets.LabelsSummary labels_summary;
-    private Gtk.Revealer reminder_revealer;
-    private Gtk.Label reminder_count;
     private Gtk.Label subtaks_label;
     private Gtk.Revealer subtaks_revealer;
     private Gtk.Revealer footer_revealer;
@@ -170,8 +168,13 @@ public class Layouts.ItemBoard : Layouts.ItemBase {
             valign = Gtk.Align.START,
             halign = Gtk.Align.END,
             vexpand = true,
+            can_target = false,
             child = hide_loading_button
         };
+        
+        signals_map[hide_loading_revealer.notify["reveal-child"].connect (() => {
+            hide_loading_revealer.can_target = hide_loading_revealer.reveal_child;
+        })] = hide_loading_revealer;
 
         select_checkbutton = new Gtk.CheckButton () {
             valign = Gtk.Align.CENTER,
@@ -598,8 +601,7 @@ public class Layouts.ItemBoard : Layouts.ItemBase {
         check_due ();
         labels_summary.update_request ();
         labels_summary.check_revealer ();
-        reminder_count.label = item.reminders.size.to_string ();
-        reminder_revealer.reveal_child = item.reminders.size > 0;
+        check_reminders ();
         update_subtasks ();
         footer_revealer.reveal_child = due_box_revealer.reveal_child || labels_summary.reveal_child ||
                                        reminder_revealer.reveal_child || subtaks_revealer.reveal_child || deadline_revealer.reveal_child;
@@ -735,14 +737,12 @@ public class Layouts.ItemBoard : Layouts.ItemBase {
             }
 
             dialog.project = item.project;
+            dialog.show_sections = true;
+            dialog.current_section_id = item.section_id;
             dialog.present (this);
 
-            dialog.changed.connect ((type, id) => {
-                if (type == "project") {
-                    move (Services.Store.instance ().get_project (id), "");
-                } else {
-                    move (item.project, id);
-                }
+            dialog.destination_selected.connect ((project, section_id) => {
+                move (project, section_id);
             });
         });
 

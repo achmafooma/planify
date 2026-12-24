@@ -71,8 +71,7 @@ public class Layouts.SectionBoard : Gtk.FlowBoxChild {
     }
 
     public SectionBoard.for_project (Objects.Project project) {
-        var section = new Objects.Section ();
-        section.id = "";
+        var section = new Objects.Section.no_section ();
         section.project_id = project.id;
         section.name = _ ("(No Section)");
 
@@ -115,6 +114,7 @@ public class Layouts.SectionBoard : Gtk.FlowBoxChild {
             hexpand = true,
             halign = END,
             icon_name = "view-more-symbolic",
+            tooltip_text = _("Section Actions"),
             popover = build_context_menu (),
             css_classes = { "flat" }
         };

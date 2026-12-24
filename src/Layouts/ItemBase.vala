@@ -48,6 +48,8 @@ public abstract class Layouts.ItemBase : Gtk.ListBoxRow {
     protected Gtk.Box due_box;
     protected Gtk.Revealer repeat_revealer;
     protected Gtk.Revealer due_box_revealer;
+    protected Gtk.Revealer reminder_revealer;
+    protected Gtk.Label reminder_count;
 
     // Whether the row is open for editing (a card never is), and how a completion date is shown.
     protected virtual bool editing {
@@ -434,15 +436,26 @@ public abstract class Layouts.ItemBase : Gtk.ListBoxRow {
         Services.EventBus.get_default ().send_toast (toast);
     }
 
+    protected void check_reminders () {
+        int count = item.reminders.size;
+        reminder_count.label = count.to_string ();
+        reminder_revealer.reveal_child = !editing && count > 0;
+    }
+
     protected void check_due () {
         due_box.remove_css_class ("overdue-grid");
         due_box.remove_css_class ("today-grid");
         due_box.remove_css_class ("upcoming-grid");
 
         if (item.completed) {
-            due_label.label = Utils.Datetime.get_relative_date_from_date (
-                completed_shown (Utils.Datetime.get_date_from_string (item.completed_at))
-            );
+            // Tasks from Caldav can be completed without saying when.
+            var completed = item.completed_at == "" ? null : Utils.Datetime.get_date_from_string (item.completed_at);
+            if (completed == null) {
+                due_box_revealer.reveal_child = false;
+                return;
+            }
+
+            due_label.label = Utils.Datetime.get_relative_date_from_date (completed_shown (completed));
             due_box.add_css_class ("completed-grid");
             due_box_revealer.reveal_child = true;
             return;

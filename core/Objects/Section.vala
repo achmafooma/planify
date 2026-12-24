@@ -181,6 +181,11 @@ public class Objects.Section : Objects.BaseObject {
         });
     }
 
+    public Section.no_section () {
+        id = "";
+        name = _("No Section");
+    }
+
     public Section.from_json (Json.Node node) {
         id = node.get_object ().get_string_member ("id");
         update_from_json (node);
@@ -214,7 +219,6 @@ public class Objects.Section : Objects.BaseObject {
         section_order = (int32) node.get_object ().get_int_member ("section_order");
         is_deleted = node.get_object ().get_boolean_member ("is_deleted");
         is_archived = node.get_object ().get_boolean_member ("is_archived");
-        collapsed = node.get_object ().get_boolean_member ("is_collapsed");
 
         if (!node.get_object ().get_null_member ("archived_at")) {
             archived_at = node.get_object ().get_string_member ("archived_at");
@@ -404,6 +408,11 @@ public class Objects.Section : Objects.BaseObject {
     }
 
     private int update_section_count () {
+        // The "No Section" placeholder has neither an id nor a project to count.
+        if (id == "" && project == null) {
+            return 0;
+        }
+
         int pending_tasks = 0;
         var items = id == "" ? Services.Store.instance ().get_items_by_baseobject (project) : Services.Store.instance ().get_items_by_baseobject (this);
         foreach (Objects.Item item in items) {
