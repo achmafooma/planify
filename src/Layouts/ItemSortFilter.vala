@@ -26,6 +26,7 @@ public class Layouts.ItemSortFilter : GLib.Object {
 
     public Objects.BaseObject target { get; construct; }
     public string key_prefix { get; construct; }
+    public bool filter_by_labels { get; construct; default = true; }
 
     public signal void changed ();
 
@@ -38,10 +39,11 @@ public class Layouts.ItemSortFilter : GLib.Object {
 
     private Gee.HashMap<ulong, weak GLib.Object> signal_map = new Gee.HashMap<ulong, weak GLib.Object> ();
 
-    public ItemSortFilter (Objects.BaseObject target, string key_prefix) {
+    public ItemSortFilter (Objects.BaseObject target, string key_prefix, bool filter_by_labels = true) {
         Object (
             target: target,
-            key_prefix: key_prefix
+            key_prefix: key_prefix,
+            filter_by_labels: filter_by_labels
         );
     }
 
@@ -86,6 +88,7 @@ public class Layouts.ItemSortFilter : GLib.Object {
         due_date_item.add_item (_("This Month"), "4");
         due_date_item.add_item (_("Next 30 Days"), "5");
         due_date_item.add_item (_("No Date"), "6");
+        due_date_item.add_item (_("Started"), "7", _("Hide tasks whose date hasn't come yet"));
 
         var priority_items = new Gee.ArrayList<Objects.Filters.FilterItem> ();
         priority_items.add (new Objects.Filters.FilterItem () {
@@ -137,7 +140,9 @@ public class Layouts.ItemSortFilter : GLib.Object {
         });
         menu_box.append (due_date_item);
         menu_box.append (priority_filter);
-        menu_box.append (labels_filter);
+        if (filter_by_labels) {
+            menu_box.append (labels_filter);
+        }
 
         var popover = new Gtk.Popover () {
             has_arrow = false,
@@ -277,6 +282,9 @@ public class Layouts.ItemSortFilter : GLib.Object {
             case 6:
                 return _("No Date");
 
+            case 7:
+                return _("Started");
+
             default:
                 return _("All (default)");
         }
@@ -306,6 +314,9 @@ public class Layouts.ItemSortFilter : GLib.Object {
             if (type == FilterItemType.PRIORITY.to_string ()) {
                 filter_item.filter_type = FilterItemType.PRIORITY;
                 filter_item.name = "P%d".printf (Constants.PRIORITY_1 - int.parse (value) + 1);
+            } else if (!filter_by_labels &&
+                       (type == FilterItemType.LABEL.to_string () || type == FilterItemType.LABEL_EXCLUDE.to_string ())) {
+                continue;
             } else if (type == FilterItemType.LABEL.to_string ()) {
                 Objects.Label ? label = Services.Store.instance ().get_label (value);
                 if (label == null) {

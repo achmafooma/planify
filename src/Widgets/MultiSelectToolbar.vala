@@ -20,7 +20,7 @@
  */
 
 public class Widgets.MultiSelectToolbar : Adw.Bin {
-    public Objects.Project project { get; construct; }
+    public Objects.Project? project { get; construct; default = null; }
 
     private Gtk.Label size_label;
     private Widgets.ScheduleButton schedule_button;
@@ -31,15 +31,32 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
     private Gtk.MenuButton menu_button;
     private Widgets.LoadingButton done_button;
     private Widgets.ContextMenu.MenuItem complete_item;
+    private Widgets.ContextMenu.MenuItem note_item;
     private Widgets.ContextMenu.MenuItem copy_item;
     private Widgets.ContextMenu.MenuItem delete_item;
 
+    private Gee.HashMap<ulong, weak GLib.Object> signal_map = new Gee.HashMap<ulong, weak GLib.Object> ();
     public Gee.HashMap<string, Objects.Item> items_selected = new Gee.HashMap<string, Objects.Item> ();
     public Gee.HashMap<string, Objects.Label> labels = new Gee.HashMap<string, Objects.Label> ();
     private Gee.HashMap<string, Objects.Label> _initial_labels = new Gee.HashMap<string, Objects.Label> ();
     public signal void closed ();
     
     private const int MAX_PARENT_DEPTH = 1000;
+
+    Objects.Source? _labels_source = null;
+    public Objects.Source? labels_source {
+        get {
+            return _labels_source;
+        }
+
+        set {
+            _labels_source = value;
+            label_button.visible = value != null;
+            if (value != null) {
+                label_button.source = value;
+            }
+        }
+    }
 
     public bool has_selection {
         get {
@@ -50,6 +67,13 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
     public MultiSelectToolbar (Objects.Project project) {
         Object (
             project: project,
+            hexpand: true,
+            valign: Gtk.Align.END
+        );
+    }
+
+    public MultiSelectToolbar.across_projects () {
+        Object (
             hexpand: true,
             valign: Gtk.Align.END
         );
@@ -84,9 +108,9 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
         move_button.add_css_class ("flat");
 
         label_button = new Widgets.LabelPicker.LabelButton () {
-            sensitive = false,
-            source = project.source
+            sensitive = false
         };
+        labels_source = project != null ? project.source : null;
 
         priority_button = new Widgets.PriorityButton () {
             sensitive = false
@@ -131,12 +155,13 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
         
         child = content_box;
 
-        Services.EventBus.get_default ().select_item.connect ((_row) => {
+        var event_bus = Services.EventBus.get_default ();
+
+        signal_map[event_bus.select_item.connect ((_row) => {
             var row = (Layouts.ItemBase) _row;
             if (row.get_root () != get_root ()) {
                 return;
             }
-
 
             if (items_selected.has_key (row.item.id)) {
                 items_selected.unset (row.item.id);
@@ -148,14 +173,13 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
 
             check_labels ();
             check_select_bar ();
-        });
+        })] = event_bus;
 
-        Services.EventBus.get_default ().unselect_item.connect ((_row) => {
+        signal_map[event_bus.unselect_item.connect ((_row) => {
             var row = (Layouts.ItemBase) _row;
             if (row.get_root () != get_root ()) {
                 return;
             }
-
 
             if (items_selected.has_key (row.item.id)) {
                 items_selected.unset (row.item.id);
@@ -164,11 +188,11 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
 
             check_labels ();
             check_select_bar ();
-        });
+        })] = event_bus;
 
-        Services.EventBus.get_default ().unselect_all.connect (() => {
+        signal_map[event_bus.unselect_all.connect (() => {
             unselect_all ();
-        });
+        })] = event_bus;
 
         done_button.clicked.connect (() => {
             unselect_all ();
@@ -185,7 +209,9 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
         move_button.clicked.connect (() => {
             var dialog = new Dialogs.ProjectPicker.ProjectPicker.for_projects ();
 
-            dialog.project = project;
+            if (project != null) {
+                dialog.project = project;
+            }
             dialog.show_sections = true;
 
             dialog.destination_selected.connect ((destination, section_id) => {
@@ -238,6 +264,13 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
     }
 
     public void clean_up () {
+        foreach (var entry in signal_map.entries) {
+            if (entry.value != null && GLib.SignalHandler.is_connected (entry.value, entry.key)) {
+                entry.value.disconnect (entry.key);
+            }
+        }
+        signal_map.clear ();
+
         schedule_button.clean_up ();
         label_button.clean_up ();
         priority_button.clean_up ();
@@ -247,20 +280,35 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
     }
 
     private void update_items (Gee.ArrayList<Objects.Item> objects) {
-        if (project.source_type == SourceType.LOCAL || project.source_type == SourceType.CALDAV) {
-            foreach (Objects.Item item in objects) {
+        var todoist_batches = new Gee.HashMap<string, Gee.ArrayList<Objects.Item>> ();
+
+        foreach (Objects.Item item in objects) {
+            var source_type = item.project.source_type;
+            if (source_type == SourceType.LOCAL || source_type == SourceType.CALDAV ||
+                source_type == SourceType.GOOGLE_TASKS) {
                 item.update_async ("");
-            }            
-        } else if (project.source_type == SourceType.TODOIST) {
-            done_button.is_loading = true;
-            Services.Todoist.get_default ().update_items.begin (objects, (obj, res) => {
+            } else if (source_type == SourceType.TODOIST) {
+                if (!todoist_batches.has_key (item.project.source_id)) {
+                    todoist_batches[item.project.source_id] = new Gee.ArrayList<Objects.Item> ();
+                }
+
+                todoist_batches[item.project.source_id].add (item);
+            }
+        }
+
+        int pending = todoist_batches.size;
+        done_button.is_loading = pending > 0;
+        foreach (var batch in todoist_batches.values) {
+            Services.Todoist.get_default ().update_items.begin (batch, (obj, res) => {
                 Services.Todoist.get_default ().update_items.end (res);
 
-                foreach (Objects.Item item in objects) {
+                foreach (Objects.Item item in batch) {
                     item.update_local ();
                 }
 
-                done_button.is_loading = false;
+                if (--pending == 0) {
+                    done_button.is_loading = false;
+                }
             });
         }
 
@@ -367,6 +415,10 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
     private Gtk.Popover build_menu_popover () {
         complete_item = new Widgets.ContextMenu.MenuItem (_ ("Mark as Completed"), "check-round-outline-symbolic");
 
+        note_item = new Widgets.ContextMenu.MenuItem (_ ("Use as a Note"), "paper-symbolic") {
+            secondary_text = "N"
+        };
+
         copy_item = new Widgets.ContextMenu.MenuItem (_ ("Copy to Clipboard"), "edit-copy-symbolic") {
             sensitive = false
         };
@@ -379,6 +431,7 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
         var menu_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
         menu_box.margin_top = menu_box.margin_bottom = 3;
         menu_box.append (complete_item);
+        menu_box.append (note_item);
         menu_box.append (copy_item);
         menu_box.append (new Widgets.ContextMenu.MenuSeparator ());
         menu_box.append (delete_item);
@@ -390,6 +443,11 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
         };
 
         complete_item.clicked.connect (complete_selected);
+
+        note_item.clicked.connect (() => {
+            menu_button.popover.popdown ();
+            toggle_selected_note ();
+        });
 
         copy_item.clicked.connect (() => {
             var text = new StringBuilder ();
@@ -461,6 +519,31 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
         if (response.error_code != 412) {
             Services.EventBus.get_default ().send_error_toast (response.error_code, response.error);
         }
+    }
+
+    private bool all_selected_are_notes () {
+        foreach (Objects.Item item in items_selected.values) {
+            if (item.item_type != ItemType.NOTE) {
+                return false;
+            }
+        }
+
+        return items_selected.size > 0;
+    }
+
+    public void toggle_selected_note () {
+        var item_type = all_selected_are_notes () ? ItemType.TASK : ItemType.NOTE;
+
+        foreach (Objects.Item item in items_selected.values.to_array ()) {
+            if (item.checked || item.item_type == item_type) {
+                continue;
+            }
+
+            item.item_type = item_type;
+            item.update_local ();
+        }
+
+        check_select_bar ();
     }
 
     public void set_selected_priority (int priority) {
@@ -559,6 +642,8 @@ public class Widgets.MultiSelectToolbar : Adw.Bin {
         priority_button.sensitive = active;
         label_button.sensitive = active;
         complete_item.sensitive = active;
+        note_item.sensitive = active;
+        note_item.title = all_selected_are_notes () ? _("Use as a Task") : _("Use as a Note");
 
         // Completed tasks can still be copied and deleted.
         copy_item.sensitive = items_selected.size > 0;

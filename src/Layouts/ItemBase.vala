@@ -72,6 +72,8 @@ public abstract class Layouts.ItemBase : Gtk.ListBoxRow {
     protected Gtk.Label reminder_count;
     private string due_tooltip = "";
 
+    public bool today_order { get; private set; default = false; }
+
     // Filled in when it is shown: every new tooltip_text makes GTK search for the widget under the pointer.
     protected bool query_content_tooltip (int x, int y, bool keyboard, Gtk.Tooltip tooltip) {
         tooltip.set_text (item.content.strip ());
@@ -298,6 +300,10 @@ public abstract class Layouts.ItemBase : Gtk.ListBoxRow {
             if (update_id != this.update_id) {
                 update_request ();
             }
+
+            if (today_order) {
+                update_drag_and_drop ();
+            }
         })] = item;
 
         if (task_row != null) {
@@ -375,7 +381,26 @@ public abstract class Layouts.ItemBase : Gtk.ListBoxRow {
         dialog.present (this);
     }
 
+    unowned Widgets.SelectionView? _selection_view = null;
+    public unowned Widgets.SelectionView? selection_view {
+        get {
+            return _selection_view;
+        }
+
+        set {
+            _selection_view = value;
+            if (select_revealer.reveal_child && !can_be_selected ()) {
+                set_selecting (false);
+            }
+        }
+    }
+
+    private bool can_be_selected () {
+        return selection_view == null || selection_view.can_select_item (item);
+    }
+
     protected virtual void set_selecting (bool selecting) {
+        selecting = selecting && can_be_selected ();
         select_revealer.reveal_child = selecting;
         checked_button.sensitive = !selecting;
 
@@ -405,8 +430,19 @@ public abstract class Layouts.ItemBase : Gtk.ListBoxRow {
         update_drag_and_drop ();
     }
 
+    public void enable_today_order () {
+        today_order = true;
+        update_drag_and_drop ();
+    }
+
     protected void update_drag_and_drop () {
         bool enabled = drag_enabled && !item.checked;
+        if (today_order) {
+            enabled = enabled && task_row != null && task_row.depth == 0 && Utils.TaskUtils.is_in_today_order (item);
+            drag.update (enabled && !is_editing && !select_revealer.reveal_child, false, enabled);
+            return;
+        }
+
         drag.update (enabled && !is_editing && !select_revealer.reveal_child, enabled, enabled && reorder_enabled);
     }
 
@@ -428,6 +464,10 @@ public abstract class Layouts.ItemBase : Gtk.ListBoxRow {
 
     protected bool select_with_click (Gdk.ModifierType modifier) {
         var event_bus = Services.EventBus.get_default ();
+        if (!can_be_selected ()) {
+            return false;
+        }
+
         bool selecting = event_bus.multi_select_active_in (this);
         if (selecting) {
             grab_focus ();
@@ -456,6 +496,12 @@ public abstract class Layouts.ItemBase : Gtk.ListBoxRow {
 
     private void start_selecting () {
         if (item.project == null) {
+            return;
+        }
+
+        if (selection_view != null) {
+            selection_view.selection.start ();
+            toggle_selected ();
             return;
         }
 
@@ -603,6 +649,15 @@ public abstract class Layouts.ItemBase : Gtk.ListBoxRow {
             return false;
         }
 
+        if (today_order) {
+            if (task_row == null || task_row.depth != 0 || !Utils.TaskUtils.is_in_today_order (item)) {
+                return false;
+            }
+
+            Utils.TaskUtils.move_by_in_today (item, step);
+            return true;
+        }
+
         if (item.project.sorted_by != SortedByType.MANUAL) {
             item.project.sorted_by = SortedByType.MANUAL;
             Services.EventBus.get_default ().send_toast (
@@ -735,6 +790,8 @@ public abstract class Layouts.ItemBase : Gtk.ListBoxRow {
             _recurrency_reset = false;
             if (next_recurrency != null) {
                 recurrency_update_complete (next_recurrency);
+            } else {
+                reset_after_recurrence ();
             }
         });
     }

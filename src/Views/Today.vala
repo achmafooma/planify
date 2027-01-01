@@ -19,7 +19,7 @@
  * Authored by: Alain M. <alainmh23@gmail.com>
  */
 
-public class Views.Today : Adw.Bin {
+public class Views.Today : Adw.Bin, Widgets.SelectionView {
     private Layouts.HeaderBar headerbar;
     private Widgets.ScheduleButton reschedule_button;
     private Gtk.Label title_label;
@@ -39,6 +39,12 @@ public class Views.Today : Adw.Bin {
     private Widgets.ContextMenu.MenuCheckPicker priority_filter;
     private Widgets.ContextMenu.MenuCheckPicker assignment_filter;
     private Widgets.ContextMenu.MenuSwitch show_completed_item;
+    private Widgets.TaskSelection _selection;
+    public Widgets.TaskSelection selection {
+        get {
+            return _selection;
+        }
+    }
 
     public GLib.DateTime date { get; set; default = new GLib.DateTime.now_local (); }
 
@@ -136,7 +142,8 @@ public class Views.Today : Adw.Bin {
 
         tasks = new Models.TaskList (fill_tasks);
         page = new Widgets.TaskPage (tasks, false) {
-            drag_enabled = false
+            today_order = true,
+            selection_view = this
         };
         page.header.append (title_box);
         #if WITH_EVOLUTION
@@ -157,6 +164,9 @@ public class Views.Today : Adw.Bin {
             content = content_overlay
         };
         toolbar_view.add_top_bar (headerbar);
+
+        _selection = new Widgets.TaskSelection (this, tasks, new Widgets.MultiSelectToolbar.across_projects ());
+        selection.attach (toolbar_view);
 
         child = toolbar_view;
         update_today_label ();
@@ -288,14 +298,14 @@ public class Views.Today : Adw.Bin {
 
         if (overdue_items.size > 0) {
             list.add_header (overdue_header);
-            add_filtered (list, overdue_items);
+            add_filtered (list, overdue_items, false);
 
             if (today_items.size > 0) {
                 list.add_header (today_header);
             }
         }
 
-        add_filtered (list, today_items);
+        add_filtered (list, today_items, true);
 
         if (completed_items.size > 0) {
             list.add_header (completed_header);
@@ -303,8 +313,11 @@ public class Views.Today : Adw.Bin {
         }
     }
 
-    private void add_filtered (Models.TaskList list, Gee.ArrayList<Objects.Item> items) {
+    private void add_filtered (Models.TaskList list, Gee.ArrayList<Objects.Item> items, bool can_be_arranged) {
         var sorted_by = SortedByType.parse (Services.Settings.get_default ().settings.get_string ("today-sort-order"));
+        if (sorted_by == SortedByType.MANUAL && !can_be_arranged) {
+            sorted_by = SortedByType.DUE_DATE;
+        }
 
         var shown = new Gee.ArrayList<Objects.Item> ();
         foreach (Objects.Item item in items) {
@@ -313,8 +326,17 @@ public class Views.Today : Adw.Bin {
             }
         }
 
-        shown.sort ((a, b) => Util.get_default ().set_item_sort_func (a, b, sorted_by, SortOrderType.ASC));
+        if (sorted_by == SortedByType.MANUAL) {
+            shown.sort (Utils.TaskUtils.compare_day_order);
+        } else {
+            shown.sort ((a, b) => Util.get_default ().set_item_sort_func (a, b, sorted_by, SortOrderType.ASC));
+        }
+
         list.add_tasks (shown);
+    }
+
+    public bool can_select_item (Objects.Item item) {
+        return Utils.TaskUtils.is_in_today_order (item);
     }
 
     private void update_placeholder () {
@@ -342,6 +364,7 @@ public class Views.Today : Adw.Bin {
         var sorted_by_item = new Widgets.ContextMenu.MenuPicker (_ ("Sorting"), "vertical-arrows-long-symbolic") {
             selected = Services.Settings.get_default ().settings.get_string ("today-sort-order")
         };
+        sorted_by_item.add_item (_("Custom sort order"), SortedByType.MANUAL.to_string ());
         sorted_by_item.add_item (_("Alphabetically"), SortedByType.NAME.to_string ());
         sorted_by_item.add_item (_("Date"), SortedByType.DUE_DATE.to_string ());
         sorted_by_item.add_item (_("Deadline"), SortedByType.DEADLINE.to_string ());
@@ -424,6 +447,10 @@ public class Views.Today : Adw.Bin {
         menu_box.append (new Widgets.ContextMenu.MenuSeparator ());
         menu_box.append (show_completed_item);
 
+        var select_item = new Widgets.ContextMenu.MenuItem (_("Select"), "list-large-symbolic");
+        menu_box.append (new Widgets.ContextMenu.MenuSeparator ());
+        menu_box.append (select_item);
+
         var popover = new Gtk.Popover () {
             has_arrow = false,
             position = Gtk.PositionType.BOTTOM,
@@ -434,6 +461,15 @@ public class Views.Today : Adw.Bin {
         signal_map[sorted_by_item.notify["selected"].connect (() => {
             Services.Settings.get_default ().settings.set_string ("today-sort-order", sorted_by_item.selected);
         })] = sorted_by_item;
+
+        signal_map[select_item.clicked.connect (() => {
+            popover.popdown ();
+            selection.start ();
+        })] = select_item;
+
+        signal_map[popover.show.connect (() => {
+            select_item.visible = !Services.EventBus.get_default ().multi_select_active_elsewhere (this);
+        })] = popover;
 
         signal_map[show_completed_item.activate_item.connect (() => {
             tasks.refresh ();
@@ -465,6 +501,7 @@ public class Views.Today : Adw.Bin {
 
     public void clean_up () {
         reschedule_button.clean_up ();
+        selection.clean_up ();
         page.clean_up ();
 
         foreach (var entry in signal_map.entries) {

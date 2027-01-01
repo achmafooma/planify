@@ -126,7 +126,7 @@ public class Layouts.QuickAddCore : Adw.Bin {
     }
 
     construct {
-        chrono = new Chrono.Core (Util.get_user_language ());
+        chrono = new Chrono.Core (Util.get_date_parser_language ());
         date_auto_detection_enabled = Services.Settings.get_default ().settings.get_boolean ("smart-date-recognition");
         
         item = new Objects.Item ();
@@ -1210,7 +1210,7 @@ public class Layouts.QuickAddCore : Adw.Bin {
                 deadline_button_detail.reveal_content = item.has_deadline;
             } else {
                 deadline_button.datetime = null;
-                deadline_button.reveal_content = false;
+                deadline_button.reveal_content = true;
                 deadline_button_detail.datetime = null;
                 deadline_button_detail.reveal_content = false;
             }

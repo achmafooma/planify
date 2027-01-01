@@ -185,7 +185,6 @@ public class MainWindow : Adw.ApplicationWindow {
 
         Timeout.add (250, () => {
             init_backend ();
-            overlay_split_view.show_sidebar = true;
             fake_button.grab_focus ();
             return GLib.Source.REMOVE;
         });
@@ -1045,7 +1044,9 @@ public class MainWindow : Adw.ApplicationWindow {
         Adw.AboutDialog dialog;
 
         if (Build.PROFILE == "development") {
-            dialog = new Adw.AboutDialog ();
+            dialog = new Adw.AboutDialog () {
+                version = Build.DISPLAY_VERSION
+            };
         } else {
             dialog = new Adw.AboutDialog.from_appdata (
                 "/io/github/alainm23/planify/" + Build.APPLICATION_ID + ".metainfo.xml.in.in", Build.VERSION
@@ -1060,13 +1061,14 @@ public class MainWindow : Adw.ApplicationWindow {
         dialog.comments = _("Forget about forgetting things");
         dialog.copyright = "© Alain and the Planify contributors";
         dialog.license_type = Gtk.License.GPL_3_0;
+        // TRANSLATORS: Credits for the translators of your language, shown in About Planify. Put one person per line, as "Name" or "Name <email or website>". Keep everyone who translated before you, and use real names or usernames, as each person prefers.
         dialog.translator_credits = _("translator-credits");
         dialog.website = "https://useplanify.com/";
         dialog.issue_url = "https://github.com/alainm23/planify/issues";
         dialog.add_link (_("Source Code"), "https://github.com/alainm23/planify");
         dialog.add_link (_("Help Translate"), Constants.WEBLATE_URL);
         dialog.add_link (_("Contributors"), "https://github.com/alainm23/planify/graphs/contributors");
-        dialog.add_link (_("Support Planify"), "https://useplanify.com/donate");
+        dialog.add_link (_("Support Planify"), Constants.DONATE_URL);
         dialog.debug_info = get_debug_info ();
         dialog.debug_info_filename = "planify-debug-info.txt";
 
@@ -1074,7 +1076,7 @@ public class MainWindow : Adw.ApplicationWindow {
     }
 
     private string get_debug_info () {
-        return "Planify %s (%s)\n".printf (Build.VERSION, Build.PROFILE) +
+        return "Planify %s (%s)\n".printf (Build.DISPLAY_VERSION, Build.PROFILE) +
                "GTK %u.%u.%u\n".printf (Gtk.get_major_version (), Gtk.get_minor_version (), Gtk.get_micro_version ()) +
                "libadwaita %u.%u.%u\n".printf (Adw.get_major_version (), Adw.get_minor_version (), Adw.get_micro_version ()) +
                "GLib %u.%u.%u\n".printf (GLib.Version.major, GLib.Version.minor, GLib.Version.micro) +

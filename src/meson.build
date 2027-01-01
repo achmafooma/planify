@@ -65,6 +65,7 @@ sources = files(
   'Layouts/SectionBoard.vala',
   'Layouts/HeaderBar.vala',
   'Layouts/SidebarSourceRow.vala',
+  'Layouts/SidebarLabelRow.vala',
 
   'Widgets/ColorPickerRow.vala',
   'Widgets/MagicButton.vala',
@@ -75,6 +76,7 @@ sources = files(
   'Widgets/TaskHeader.vala',
   'Widgets/TaskMenu.vala',
   'Widgets/TaskPage.vala',
+  'Widgets/TaskSelection.vala',
   'Widgets/LabelsFlow.vala',
   'Widgets/LabelsSummary.vala',
   'Widgets/ScrolledWindow.vala',
@@ -149,7 +151,6 @@ sources = files(
   'Dialogs/Preferences/Pages/HomeView.vala',
   'Dialogs/Preferences/Pages/General.vala',
   'Dialogs/Preferences/Pages/QuickAdd.vala',
-  'Dialogs/Preferences/Pages/Donate.vala',
   'Dialogs/Preferences/Pages/Accounts/Accounts.vala',
   'Dialogs/Preferences/Pages/Accounts/NextcloudSetup.vala',
   'Dialogs/Preferences/Pages/Accounts/CalDAVSetup.vala',
